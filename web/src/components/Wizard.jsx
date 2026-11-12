@@ -62,7 +62,7 @@ export default function Wizard({ onResult }) {
       <h2 className="mb-2 text-3xl font-bold text-white">{current.title}</h2>
       <p className="mb-8 text-ink-300">{current.prompt}</p>
 
-      <div className="space-y-4">
+      <div className="space-y-8">
         {current.fields.map((f) => (
           <div key={f.field_id}>
             <Field field={f} answers={answers} setAnswers={setAnswers} />
@@ -129,14 +129,23 @@ function Field({ field, answers, setAnswers }) {
     )
   }
   if (field.field_type === 'card_select') {
+    const GROUPS = {
+      attempt_status: 'Your attempt status',
+      track: 'Which track do you want to study?',
+      institution_type: 'Which type of institution?',
+    }
+    const title = GROUPS[field.field_name] || field.field_name
     return (
-      <div className="grid gap-3 sm:grid-cols-1">
-        {field.options.map((o) => (
-          <button key={o.value} onClick={() => set(o.value)}
-            className={`rounded-xl border px-5 py-4 text-left transition ${value === o.value ? 'border-gold-400 bg-gold-400/10' : 'border-navy-700 bg-navy-900 hover:border-navy-700/60 hover:bg-navy-800'}`}>
-            <span className="font-medium text-white">{o.label}</span>
-          </button>
-        ))}
+      <div>
+        <p className="mb-2 text-sm font-semibold text-ink-300">{title}</p>
+        <div className="grid gap-3 sm:grid-cols-1">
+          {field.options.map((o) => (
+            <button key={o.value} onClick={() => set(o.value)}
+              className={`rounded-xl border px-5 py-4 text-left transition ${value === o.value ? 'border-gold-400 bg-gold-400/10' : 'border-navy-700 bg-navy-900 hover:border-navy-700/60 hover:bg-navy-800'}`}>
+              <span className="font-medium text-white">{o.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
     )
   }
