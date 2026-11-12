@@ -3,13 +3,13 @@
 Conventions: JSON bodies, bearer JWT where auth applies, all errors `{"detail": "..."}` with proper status codes. Anonymous match flow is intentional (friction kills the demo).
 
 ## Public
-| Method | Path | Body | Returns |
-|---|---|---|---|
-| GET | `/api/form/config?branch=` | — | Ordered steps → fields (with `validation_rules`, `show_if`) → options. One call renders the whole wizard. |
-| POST | `/api/match` | `{ssc_gpa, hsc_gpa, attempt_status, track, institution_type, preferred_locations[], target_unit?}` | MatchResponse (below). Saves to `match_sessions`, returns `result_id`. |
-| GET | `/api/results/{result_id}` | — | Stored result (shareable page). |
-| GET | `/api/stories?track=&second_timer=` | — | Published mentor stories, filterable. |
-| POST | `/api/stories` | — | Submit story → `is_published=0` (queued for moderation). |
+| Method | Path                                | Body                                                                                               | Returns                                                                                                   |
+| ------ | ----------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/form/config?branch=`          | —                                                                                                  | Ordered steps → fields (with `validation_rules`, `show_if`) → options. One call renders the whole wizard. |
+| POST   | `/api/match`                        | `{ssc_gpa, hsc_gpa, attempt_status, track, institution_type, preferred_locations[], target_unit?}` | MatchResponse (below). Saves to `match_sessions`, returns `result_id`.                                    |
+| GET    | `/api/results/{result_id}`          | —                                                                                                  | Stored result (shareable page).                                                                           |
+| GET    | `/api/stories?track=&second_timer=` | —                                                                                                  | Published mentor stories, filterable.                                                                     |
+| POST   | `/api/stories`                      | —                                                                                                  | Submit story → `is_published=0` (queued for moderation).                                                  |
 
 ### MatchResponse shape (contract — frontend depends on it)
 ```json
