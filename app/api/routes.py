@@ -75,7 +75,9 @@ def get_result(result_id: str, db=Depends(get_db)):
     session = db.query(MatchSession).get(result_id)
     if not session:
         raise HTTPException(404, "Result not found")
-    return json.loads(session.result_json)
+    result = json.loads(session.result_json)
+    result["result_id"] = result_id
+    return result
 
 
 # ── Mentorship stories ───────────────────────────────────────────────

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin — Edit Moderation</title>
+  <style>
+    body { background:#0b1120; color:#e5ecff; font-family:system-ui,sans-serif; margin:0; padding:32px; max-width:760px; }
+    h1 { font-size:1.3rem; margin:0 0 4px; } p.sub { color:#8ea0c4; margin:0 0 24px; font-size:.9rem; }
+    .card { background:#141d33; border:1px solid #2a2947; border-radius:12px; padding:16px; margin-bottom:14px; }
+    .card .who { font-size:.85rem; color:#8ea0c4; margin-bottom:8px; }
+    .card .diff { font-size:.9rem; } .card .diff code { color:#fbbf24; }
+    .card .src { font-size:.8rem; color:#64748b; margin-top:6px; }
+    button { border:1px solid #2a2947; background:#1c2947; color:#e5ecff; border-radius:8px; padding:8px 14px; cursor:pointer; margin-right:8px; }
+    button.ok { border-color:#34d399; color:#34d399; } button.no { border-color:#f87171; color:#f87171; }
+    .empty { color:#8ea0c4; font-size:.95rem; }
+    .row { display:flex; gap:10px; align-items:center; margin-bottom:24px; }
+    select, input { background:#1c2947; color:#e5ecff; border:1px solid #2a2947; border-radius:8px; padding:8px; }
+    .err { color:#f87171; font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Admin — University data moderation</h1>
+  <p class="sub">Reporter-submitted rule changes. Approving applies the change to the live matching engine.</p>
+  <div class="row">
+    <label>Status filter:
+      <select id="status">
+        <option value="pending">pending</option>
+        <option value="approved">approved</option>
+        <option value="rejected">rejected</option>
+        <option value="all">all</option>
+      </select>
+    </label>
+    <button onclick="load()">Refresh</button>
+    <span class="err" id="err"></span>
+  </div>
+  <div id="list"></div>
+  <script>
+    const ROLE = { headers: { 'X-Role': 'admin' } };
+    async function load() {
+      const err = document.getElementById('err'); err.textContent = '';
+      const st = document.getElementById('status').value;
+      const r = await fetch(`/api/edits?status=${st === 'all' ? 'pending' : st}`, ROLE.headers ? { headers: ROLE.headers } : {});
+      if (!r.ok) { err.textContent = 'Load failed: ' + r.status; return; }
+      const items = await r.json();
+      const list = document.getElementById('list');
+      if (!items.length) { list.innerHTML = '<p class="empty">No edits in this state.</p>'; return; }
+      list.innerHTML = '';
+      for (const e of items) {
+        const d = document.createElement('div'); d.className = 'card';
+        const uni = e.uni_key || ('uni #' + e.uni_id);
+        d.innerHTML = `
+          <div class="who">Edit #${e.edit_id} — ${uni} — ${e.status} ${e.approved_by ? '(approved by user #' + e.approved_by + ')' : ''}</div>
+          <div class="diff">Before: <code>${JSON.stringify(e.diff_json.before)}</code></div>
+          <div class="diff">After: <code>${JSON.stringify(e.diff_json.changes)}</code></div>
+          <div class="src">Source: ${e.source_url || '— (no source!)'}</div>
+          ${e.status === 'pending' ? '<button class="ok" onclick="act(' + e.edit_id + ', \'approve\')">Approve</button><button class="no" onclick="act(' + e.edit_id + ', \'reject\')">Reject</button>' : ''}`;
+        list.appendChild(d);
+      }
+    }
+    async function act(id, action) {
+      const r = await fetch(`/api/edits/${id}/${action}`, { method: 'POST', headers: { 'X-Role': 'admin' } });
+      if (!r.ok) { document.getElementById('err').textContent = 'Failed: ' + (await r.json()).detail; }
+      load();
+    }
+    load();
+  </script>
+</body>
+</html>

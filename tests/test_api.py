@@ -1,0 +1,125 @@
+"""API-level tests: form config, match, result retrieval, stories, RBAC, moderation."""
+import os
+import sys
+import tempfile
+
+_tmpdir = tempfile.mkdtemp()
+os.environ["APP_DB_URL"] = f"sqlite:///{_tmpdir}/test_api.db"
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.db import Base, engine, SessionLocal  # noqa: E402
+from app.models import User  # noqa: E402
+from app.main import app  # noqa: E402
+from app.seed.seed import load  # noqa: E402
+
+Base.metadata.create_all(engine)
+load()
+
+client = TestClient(app)
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200 and r.json()["status"] == "ok"
+
+
+def test_form_config_has_steps():
+    r = client.get("/api/form/config")
+    assert r.status_code == 200
+    steps = r.json()["steps"]
+    assert len(steps) >= 4
+    assert all("fields" in s for s in steps)
+
+
+def test_match_and_result_roundtrip():
+    payload = {"ssc_gpa": 5.0, "hsc_gpa": 5.0, "attempt_status": "first",
+               "track": "Engineering", "institution_type": "Public",
+               "preferred_locations": ["Dhaka"], "target_unit": "A"}
+    r = client.post("/api/match", json=payload)
+    assert r.status_code == 200
+    data = r.json()
+    assert data["matched_universities"]
+    rid = data["result_id"]
+    r2 = client.get(f"/api/results/{rid}")
+    assert r2.status_code == 200
+    assert r2.json()["result_id"] == rid
+
+
+def test_result_404():
+    assert client.get("/api/results/does-not-exist").status_code == 404
+
+
+def test_stories():
+    r = client.get("/api/stories")
+    assert r.status_code == 200
+    data = r.json()
+    items = data["stories"] if isinstance(data, dict) else data
+    assert items
+
+
+def test_moderation_requires_auth():
+    r = client.get("/api/edits")
+    assert r.status_code == 401
+    r = client.get("/api/edits", headers={"X-Role": "customer"})
+    assert r.status_code == 403
+
+
+def test_blind_edit_rejected():
+    uni_key = _first_uni_key()
+    r = client.post("/api/edits", headers={"X-Role": "reporter"},
+                    json={"uni_key": uni_key, "changes": {"min_total_gpa": 8.5}})
+    assert r.status_code == 422  # no source_url -> governance gate
+
+
+def test_edit_workflow_submit_approve():
+    uni_key = _first_uni_key()
+    r = client.post("/api/edits", headers={"X-Role": "reporter"},
+                    json={"uni_key": uni_key, "changes": {"min_total_gpa": 8.5},
+                          "source_url": "https://example.edu/circular", "note": "cycle 2026"})
+    assert r.status_code == 201
+    edit_id = r.json()["edit_id"]
+    assert r.json()["status"] == "pending"
+
+    # customer cannot approve
+    r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Role": "customer"})
+    assert r.status_code == 403
+
+    # admin approves -> applied to university row
+    r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Role": "admin"})
+    assert r.status_code == 200 and r.json()["status"] == "approved"
+
+    from app.models import University
+    db = SessionLocal()
+    uni = db.query(University).filter(University.key == uni_key).first()
+    assert uni.min_total_gpa == 8.5
+    db.close()
+
+    # double-approve -> conflict
+    r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Role": "admin"})
+    assert r.status_code == 409
+
+
+def test_edit_reject():
+    uni_key = _first_uni_key()
+    r = client.post("/api/edits", headers={"X-Role": "admin"},
+                    json={"uni_key": uni_key, "changes": {"est_tuition_bdt": 13000},
+                          "source_url": "https://example.edu/fees"})
+    edit_id = r.json()["edit_id"]
+    r = client.post(f"/api/edits/{edit_id}/reject", headers={"X-Role": "admin"})
+    assert r.status_code == 200 and r.json()["status"] == "rejected"
+
+
+def test_unknown_uni_404():
+    r = client.post("/api/edits", headers={"X-Role": "reporter"},
+                    json={"uni_key": "nope", "changes": {"min_total_gpa": 8},
+                          "source_url": "https://x.edu"})
+    assert r.status_code == 404
+
+
+def _first_uni_key() -> str:
+    from app.models import University
+    db = SessionLocal()
+    key = db.query(University).first().key
+    db.close()
+    return key

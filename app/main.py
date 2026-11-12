@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from app.api.routes import router
+from app.api.moderation import router as moderation_router
 
 app = FastAPI(title="Higher Education & Admission Finder", version="0.1.0")
 
@@ -14,6 +15,12 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
                    allow_methods=["*"], allow_headers=["*"])
 
 app.include_router(router)
+app.include_router(moderation_router)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 # Single-port serving: built frontend (web/dist) is served by this same
 # process, so one uvicorn port = API + UI. nginx gets a single upstream.

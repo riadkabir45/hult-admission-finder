@@ -31,7 +31,11 @@ def db():
 
 
 def make_uni(db, **kw):
-    uni = University(name=kw.pop("name", "Test U"), type=kw.pop("type", "Private"),
+    import itertools
+    _seq = getattr(make_uni, "_seq", 0) + 1
+    make_uni._seq = _seq
+    uni = University(key=kw.pop("key", f"test-uni-{_seq}"),
+                     name=kw.pop("name", "Test U"), type=kw.pop("type", "Private"),
                      track=kw.pop("track", "General"), city=kw.pop("city", "Dhaka"),
                      min_ssc_gpa=kw.pop("min_ssc_gpa", 3.0),
                      min_hsc_gpa=kw.pop("min_hsc_gpa", 3.0),

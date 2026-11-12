@@ -55,6 +55,7 @@ class FormOption(Base):
 class University(Base):
     __tablename__ = "universities"
     id = Column(Integer, primary_key=True, autoincrement=True)
+    key = Column(String, unique=True, nullable=False, index=True)
     name = Column(String, nullable=False)
     type = Column(String, nullable=False)   # Public|Private|International
     track = Column(String, nullable=False)  # Engineering|Medical|General
@@ -147,4 +148,9 @@ class UniversityEdit(Base):
     diff_json = Column(Text, nullable=False)
     source_url = Column(String, nullable=True)
     approved_by = Column(Integer, ForeignKey("users.user_id"), nullable=True)
+    status = Column(String, CheckConstraint("status IN ('pending','approved','rejected')"),
+                    default="pending")
+    note = Column(String, nullable=True)
     created_at = Column(DateTime, default=None)
+
+    university = relationship("University")

@@ -138,13 +138,13 @@ def load(reset: bool = False):
         # ── Universities ─────────────────────────────────────────────
         for u in data["universities"]:
             existing = db.query(University).filter(
-                University.name == u["name"],
-                University.unit == u.get("unit"),
+                University.key == u["key"],
             ).one_or_none()
             if existing:
                 uni = existing
             else:
                 uni = University(
+                    key=u["key"],
                     name=u["name"], type=u["type"], track=u["track"], city=u["city"],
                     unit=u.get("unit"),
                     min_ssc_gpa=u["min_ssc_gpa"], min_hsc_gpa=u["min_hsc_gpa"],
