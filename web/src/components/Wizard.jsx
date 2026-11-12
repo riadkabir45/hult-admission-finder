@@ -66,7 +66,10 @@ export default function Wizard({ onResult }) {
         {current.fields.map((f) => (
           <div key={f.field_id}>
             <Field field={f} answers={answers} setAnswers={setAnswers} />
-            <FieldRequirement field={f} answers={answers} />
+            {/* fixed-height slot: hint appears/disappears WITHOUT shifting layout */}
+            <div className="hint-slot">
+              <FieldRequirement field={f} answers={answers} />
+            </div>
           </div>
         ))}
       </div>

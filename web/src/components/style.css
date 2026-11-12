@@ -165,3 +165,14 @@ label.field-label { display: block; color: var(--muted); font-size: 0.85rem; mar
   color: var(--text);
 }
 .cards-multi button.selected .mark { color: var(--gold); }
+
+/* test-UI stability: no animation, no layout shift */
+*, *::before, *::after {
+  transition: none !important;
+  animation: none !important;
+}
+.hint-slot {
+  height: 36px;           /* FIXED: hint appear/disappear never shifts layout */
+  overflow: visible;
+}
+.hint-slot p { margin: 0; line-height: 1.4; padding-top: 4px; }
