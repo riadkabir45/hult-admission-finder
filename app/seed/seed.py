@@ -65,6 +65,7 @@ DEFAULT_FORM_STEPS = [
                  {"label": "Rajshahi", "value": "Rajshahi"},
                  {"label": "Khulna", "value": "Khulna"},
                  {"label": "Chattogram", "value": "Chattogram"},
+                 {"label": "Sylhet", "value": "Sylhet"},
                  {"label": "Anywhere", "value": "Anywhere"},
              ]},
             {"name": "target_unit", "field_type": "dropdown",

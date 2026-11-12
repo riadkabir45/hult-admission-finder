@@ -124,3 +124,44 @@ label.field-label { display: block; color: var(--muted); font-size: 0.85rem; mar
 .foot { color: var(--muted); font-size: 0.78rem; margin-top: 32px; text-align: center; }
 .summary-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .summary-row .card { flex: 1; padding: 16px; margin: 0; }
+
+/* multi-select (multiple choice with minimum-one requirement) */
+.hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+.hint-warn {
+  color: var(--amber);
+  font-size: 0.8rem;
+  margin-top: 10px;
+}
+.cards-multi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.cards-multi button {
+  position: relative;
+  background: var(--card-2);
+  color: var(--muted);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: center;
+}
+.cards-multi button .mark {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.7rem;
+  color: var(--border);
+}
+.cards-multi button.selected {
+  border-color: var(--gold);
+  background: #23203a;
+  color: var(--text);
+}
+.cards-multi button.selected .mark { color: var(--gold); }

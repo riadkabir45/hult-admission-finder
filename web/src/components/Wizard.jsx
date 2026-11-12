@@ -22,6 +22,10 @@ export default function Wizard({ onResult }) {
     const v = answers[f.field_name]
     const optional = f.validation_rules?.required === false
     if (optional) return true
+    // dropdowns with an explicit "no preference" empty option count as answered
+    if (f.field_type === 'dropdown' && f.options?.some((o) => o.value === '')) {
+      return true
+    }
     return v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
   })
 
@@ -136,17 +140,26 @@ function Field({ field, answers, setAnswers }) {
   if (field.field_type === 'multi_select') {
     const arr = value || []
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {field.options.map((o) => (
-          <button key={o.value}
-            onClick={() => set(arr.includes(o.value) ? arr.filter((x) => x !== o.value) : [...arr, o.value])}
-            className={`rounded-xl border px-4 py-3 text-sm transition ${arr.includes(o.value) ? 'border-gold-400 bg-gold-400/10 text-white' : 'border-navy-700 bg-navy-900 text-ink-300 hover:bg-navy-800'}`}>
-            {o.label}
-          </button>
-        ))}
+      <div>
+        <p className="hint">Multiple choice — pick as many as apply. Choose at least
+          one (or "Anywhere"). Selected: {arr.length}</p>
+        <div className="cards-multi">
+          {field.options.map((o) => (
+            <button key={o.value} type="button" aria-pressed={arr.includes(o.value)}
+              onClick={() => set(arr.includes(o.value) ? arr.filter((x) => x !== o.value) : [...arr, o.value])}
+              className={arr.includes(o.value) ? 'selected' : ''}>
+              <span className="mark">{arr.includes(o.value) ? '✓' : '+'}</span>
+              {o.label}
+            </button>
+          ))}
+        </div>
+        {arr.length === 0 && (
+          <p className="hint-warn">Required: select at least one city to continue.</p>
+        )}
       </div>
     )
   }
+
   // dropdown
   return (
     <label className="block">
@@ -159,7 +172,7 @@ function Field({ field, answers, setAnswers }) {
 }
 
 function LoadingCard() {
-  return <div className="animate-pulse text-ink-500">Loading form…</div>
+  return <div className="animate-pulse text-ink-500">Loading form...</div>
 }
 function ErrorCard({ message }) {
   return <div className="rounded-xl bg-rose-500/10 px-6 py-4 text-rose-300">{message}</div>

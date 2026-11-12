@@ -7,17 +7,48 @@
       "track": "Engineering",
       "city": "Dhaka",
       "unit": "A",
-      "min_ssc_gpa": 5.00, "min_hsc_gpa": 5.00, "min_total_gpa": 10.00,
+      "min_ssc_gpa": 5.0,
+      "min_hsc_gpa": 5.0,
+      "min_total_gpa": 10.0,
       "allows_second_timer": 0,
       "est_tuition_bdt": 12000,
       "source_url": "https://buet.ac.bd/admission",
       "last_verified_at": "2026-01-15",
-      "subjects": [{"level": "hsc", "subject": "Physics", "min_gpa": 5.0},
-                    {"level": "hsc", "subject": "Math", "min_gpa": 5.0},
-                    {"level": "hsc", "subject": "Chemistry", "min_gpa": 4.5}],
-      "cut_marks": [{"unit": "A", "year": 2026, "cut_mark": 181.5, "seats": 945},
-                     {"unit": "A", "year": 2025, "cut_mark": 179.0},
-                     {"unit": "A", "year": 2024, "cut_mark": 176.5}]
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Physics",
+          "min_gpa": 5.0
+        },
+        {
+          "level": "hsc",
+          "subject": "Math",
+          "min_gpa": 5.0
+        },
+        {
+          "level": "hsc",
+          "subject": "Chemistry",
+          "min_gpa": 4.5
+        }
+      ],
+      "cut_marks": [
+        {
+          "unit": "A",
+          "year": 2026,
+          "cut_mark": 181.5,
+          "seats": 945
+        },
+        {
+          "unit": "A",
+          "year": 2025,
+          "cut_mark": 179.0
+        },
+        {
+          "unit": "A",
+          "year": 2024,
+          "cut_mark": 176.5
+        }
+      ]
     },
     {
       "key": "du-engineering",
@@ -26,15 +57,39 @@
       "track": "Engineering",
       "city": "Dhaka",
       "unit": "B",
-      "min_ssc_gpa": 4.00, "min_hsc_gpa": 4.50, "min_total_gpa": 9.00,
-      "allows_second_timer": 1, "second_timer_penalty": 4,
+      "min_ssc_gpa": 4.0,
+      "min_hsc_gpa": 4.5,
+      "min_total_gpa": 9.0,
+      "allows_second_timer": 1,
+      "second_timer_penalty": 4,
       "est_tuition_bdt": 9000,
       "source_url": "https://du.ac.bd/admission",
       "last_verified_at": "2026-01-12",
-      "subjects": [{"level": "hsc", "subject": "Physics", "min_gpa": 4.0},
-                    {"level": "hsc", "subject": "Math", "min_gpa": 4.0}],
-      "cut_marks": [{"unit": "B", "year": 2026, "cut_mark": 142.0, "seats": 480},
-                     {"unit": "B", "year": 2025, "cut_mark": 139.5}]
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Physics",
+          "min_gpa": 4.0
+        },
+        {
+          "level": "hsc",
+          "subject": "Math",
+          "min_gpa": 4.0
+        }
+      ],
+      "cut_marks": [
+        {
+          "unit": "B",
+          "year": 2026,
+          "cut_mark": 142.0,
+          "seats": 480
+        },
+        {
+          "unit": "B",
+          "year": 2025,
+          "cut_mark": 139.5
+        }
+      ]
     },
     {
       "key": "ruet",
@@ -43,15 +98,39 @@
       "track": "Engineering",
       "city": "Rajshahi",
       "unit": "A",
-      "min_ssc_gpa": 4.00, "min_hsc_gpa": 4.00, "min_total_gpa": 8.50,
-      "allows_second_timer": 1, "second_timer_penalty": 3,
+      "min_ssc_gpa": 4.0,
+      "min_hsc_gpa": 4.0,
+      "min_total_gpa": 8.5,
+      "allows_second_timer": 1,
+      "second_timer_penalty": 3,
       "est_tuition_bdt": 15000,
       "source_url": "https://ruet.ac.bd/admission",
       "last_verified_at": "2026-01-12",
-      "subjects": [{"level": "hsc", "subject": "Physics", "min_gpa": 4.0},
-                    {"level": "hsc", "subject": "Math", "min_gpa": 4.0}],
-      "cut_marks": [{"unit": "A", "year": 2026, "cut_mark": 128.0, "seats": 615},
-                     {"unit": "A", "year": 2025, "cut_mark": 126.0}]
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Physics",
+          "min_gpa": 4.0
+        },
+        {
+          "level": "hsc",
+          "subject": "Math",
+          "min_gpa": 4.0
+        }
+      ],
+      "cut_marks": [
+        {
+          "unit": "A",
+          "year": 2026,
+          "cut_mark": 128.0,
+          "seats": 615
+        },
+        {
+          "unit": "A",
+          "year": 2025,
+          "cut_mark": 126.0
+        }
+      ]
     },
     {
       "key": "dmc-medical",
@@ -60,14 +139,34 @@
       "track": "Medical",
       "city": "Dhaka",
       "unit": null,
-      "min_ssc_gpa": 4.00, "min_hsc_gpa": 5.00, "min_total_gpa": 9.50,
-      "allows_second_timer": 1, "second_timer_penalty": 5,
+      "min_ssc_gpa": 4.0,
+      "min_hsc_gpa": 5.0,
+      "min_total_gpa": 9.5,
+      "allows_second_timer": 1,
+      "second_timer_penalty": 5,
       "est_tuition_bdt": 35000,
       "source_url": "https://dgme.gov.bd/admission",
       "last_verified_at": "2026-01-10",
-      "subjects": [{"level": "hsc", "subject": "Biology", "min_gpa": 4.5}],
-      "cut_marks": [{"unit": "M", "year": 2026, "cut_mark": 165.25, "seats": 200},
-                     {"unit": "M", "year": 2025, "cut_mark": 163.0}]
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Biology",
+          "min_gpa": 4.5
+        }
+      ],
+      "cut_marks": [
+        {
+          "unit": "M",
+          "year": 2026,
+          "cut_mark": 165.25,
+          "seats": 200
+        },
+        {
+          "unit": "M",
+          "year": 2025,
+          "cut_mark": 163.0
+        }
+      ]
     },
     {
       "key": "nsu",
@@ -76,41 +175,84 @@
       "track": "General",
       "city": "Dhaka",
       "unit": null,
-      "min_ssc_gpa": 2.50, "min_hsc_gpa": 2.50, "min_total_gpa": 5.00,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
       "allows_second_timer": 1,
       "est_tuition_bdt": 420000,
       "source_url": "https://admissions.northsouth.edu",
       "last_verified_at": "2026-01-20",
       "subjects": [],
       "scholarships": [
-        {"name": "Chancellor's Merit Scholarship (Full)", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 10.00}, "pct_tuition_waiver": 100,
-         "covers_admission_fee": 1, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.75},
-         "duration_semesters": 8, "stackable": 0,
-         "source_url": "https://admissions.northsouth.edu/scholarships",
-         "last_verified_at": "2026-01-20"},
-        {"name": "Merit Waiver 50%", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 9.50}, "pct_tuition_waiver": 50,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.50},
-         "duration_semesters": 8, "stackable": 0,
-         "source_url": "https://admissions.northsouth.edu/scholarships",
-         "last_verified_at": "2026-01-20"},
-        {"name": "Merit Waiver 25%", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 8.50}, "pct_tuition_waiver": 25,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.00},
-         "duration_semesters": null, "stackable": 0,
-         "source_url": "https://admissions.northsouth.edu/scholarships",
-         "last_verified_at": "2026-01-20"},
-        {"name": "Need-Based Financial Aid", "waiver_type": "need",
-         "criteria": {"max_family_income_bdt": 300000, "min_semester_cgpa_admitted": 2.5},
-         "pct_tuition_waiver": 30, "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 2.50},
-         "duration_semesters": 8, "stackable": 0,
-         "source_url": "https://admissions.northsouth.edu/scholarships",
-         "last_verified_at": "2026-01-20"}
+        {
+          "name": "Chancellor's Merit Scholarship (Full)",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 10.0
+          },
+          "pct_tuition_waiver": 100,
+          "covers_admission_fee": 1,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.75
+          },
+          "duration_semesters": 8,
+          "stackable": 0,
+          "source_url": "https://admissions.northsouth.edu/scholarships",
+          "last_verified_at": "2026-01-20"
+        },
+        {
+          "name": "Merit Waiver 50%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 9.5
+          },
+          "pct_tuition_waiver": 50,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.5
+          },
+          "duration_semesters": 8,
+          "stackable": 0,
+          "source_url": "https://admissions.northsouth.edu/scholarships",
+          "last_verified_at": "2026-01-20"
+        },
+        {
+          "name": "Merit Waiver 25%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 8.5
+          },
+          "pct_tuition_waiver": 25,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.0
+          },
+          "duration_semesters": null,
+          "stackable": 0,
+          "source_url": "https://admissions.northsouth.edu/scholarships",
+          "last_verified_at": "2026-01-20"
+        },
+        {
+          "name": "Need-Based Financial Aid",
+          "waiver_type": "need",
+          "criteria": {
+            "max_family_income_bdt": 300000,
+            "min_semester_cgpa_admitted": 2.5
+          },
+          "pct_tuition_waiver": 30,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 2.5
+          },
+          "duration_semesters": 8,
+          "stackable": 0,
+          "source_url": "https://admissions.northsouth.edu/scholarships",
+          "last_verified_at": "2026-01-20"
+        }
       ]
     },
     {
@@ -120,33 +262,63 @@
       "track": "General",
       "city": "Dhaka",
       "unit": null,
-      "min_ssc_gpa": 2.50, "min_hsc_gpa": 2.50, "min_total_gpa": 5.00,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
       "allows_second_timer": 1,
       "est_tuition_bdt": 480000,
       "source_url": "https://bracu.ac.bd/admissions",
       "last_verified_at": "2026-01-18",
       "subjects": [],
       "scholarships": [
-        {"name": "Vice Chancellor's Merit Award", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 10.00, "hsc_full_total": true},
-         "pct_tuition_waiver": 100, "covers_admission_fee": 1, "covers_other_fees": 1,
-         "retention": {"min_semester_cgpa": 3.75},
-         "duration_semesters": 8, "stackable": 0,
-         "source_url": "https://bracu.ac.bd/admissions/scholarships",
-         "last_verified_at": "2026-01-18"},
-        {"name": "Merit Scholarship 50%", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 9.00}, "pct_tuition_waiver": 50,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.00},
-         "duration_semesters": null, "stackable": 0,
-         "source_url": "https://bracu.ac.bd/admissions/scholarships",
-         "last_verified_at": "2026-01-18"},
-        {"name": "Siblings Waiver", "waiver_type": "sibling",
-         "criteria": {}, "pct_tuition_waiver": 15,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": null, "duration_semesters": null, "stackable": 1,
-         "source_url": "https://bracu.ac.bd/admissions/scholarships",
-         "last_verified_at": "2026-01-18"}
+        {
+          "name": "Vice Chancellor's Merit Award",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 10.0,
+            "hsc_full_total": true
+          },
+          "pct_tuition_waiver": 100,
+          "covers_admission_fee": 1,
+          "covers_other_fees": 1,
+          "retention": {
+            "min_semester_cgpa": 3.75
+          },
+          "duration_semesters": 8,
+          "stackable": 0,
+          "source_url": "https://bracu.ac.bd/admissions/scholarships",
+          "last_verified_at": "2026-01-18"
+        },
+        {
+          "name": "Merit Scholarship 50%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 9.0
+          },
+          "pct_tuition_waiver": 50,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.0
+          },
+          "duration_semesters": null,
+          "stackable": 0,
+          "source_url": "https://bracu.ac.bd/admissions/scholarships",
+          "last_verified_at": "2026-01-18"
+        },
+        {
+          "name": "Siblings Waiver",
+          "waiver_type": "sibling",
+          "criteria": {},
+          "pct_tuition_waiver": 15,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": null,
+          "duration_semesters": null,
+          "stackable": 1,
+          "source_url": "https://bracu.ac.bd/admissions/scholarships",
+          "last_verified_at": "2026-01-18"
+        }
       ]
     },
     {
@@ -156,27 +328,49 @@
       "track": "General",
       "city": "Dhaka",
       "unit": null,
-      "min_ssc_gpa": 2.50, "min_hsc_gpa": 2.50, "min_total_gpa": 5.00,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
       "allows_second_timer": 1,
       "est_tuition_bdt": 320000,
       "source_url": "https://ewubd.edu/admission",
       "last_verified_at": "2026-01-18",
       "subjects": [],
       "scholarships": [
-        {"name": "Full Merit Waiver", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 9.75}, "pct_tuition_waiver": 100,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.75},
-         "duration_semesters": 8, "stackable": 0,
-         "source_url": "https://ewubd.edu/scholarships",
-         "last_verified_at": "2026-01-18"},
-        {"name": "Merit Waiver 30%", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 8.00}, "pct_tuition_waiver": 30,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.00},
-         "duration_semesters": null, "stackable": 0,
-         "source_url": "https://ewubd.edu/scholarships",
-         "last_verified_at": "2026-01-18"}
+        {
+          "name": "Full Merit Waiver",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 9.75
+          },
+          "pct_tuition_waiver": 100,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.75
+          },
+          "duration_semesters": 8,
+          "stackable": 0,
+          "source_url": "https://ewubd.edu/scholarships",
+          "last_verified_at": "2026-01-18"
+        },
+        {
+          "name": "Merit Waiver 30%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 8.0
+          },
+          "pct_tuition_waiver": 30,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.0
+          },
+          "duration_semesters": null,
+          "stackable": 0,
+          "source_url": "https://ewubd.edu/scholarships",
+          "last_verified_at": "2026-01-18"
+        }
       ]
     },
     {
@@ -186,21 +380,43 @@
       "track": "Engineering",
       "city": "Dhaka",
       "unit": null,
-      "min_ssc_gpa": 2.50, "min_hsc_gpa": 2.50, "min_total_gpa": 5.00,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
       "allows_second_timer": 1,
       "est_tuition_bdt": 350000,
       "source_url": "https://www.aiub.edu/admissions",
       "last_verified_at": "2026-01-18",
-      "subjects": [{"level": "hsc", "subject": "Physics", "min_gpa": 3.0},
-                    {"level": "hsc", "subject": "Math", "min_gpa": 3.0}],
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Physics",
+          "min_gpa": 3.0
+        },
+        {
+          "level": "hsc",
+          "subject": "Math",
+          "min_gpa": 3.0
+        }
+      ],
       "scholarships": [
-        {"name": "Merit Scholarship 40%", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 8.50}, "pct_tuition_waiver": 40,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.50},
-         "duration_semesters": null, "stackable": 0,
-         "source_url": "https://www.aiub.edu/admissions/scholarships",
-         "last_verified_at": "2026-01-18"}
+        {
+          "name": "Merit Scholarship 40%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 8.5
+          },
+          "pct_tuition_waiver": 40,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.5
+          },
+          "duration_semesters": null,
+          "stackable": 0,
+          "source_url": "https://www.aiub.edu/admissions/scholarships",
+          "last_verified_at": "2026-01-18"
+        }
       ]
     },
     {
@@ -210,20 +426,32 @@
       "track": "General",
       "city": "Dhaka",
       "unit": null,
-      "min_ssc_gpa": 2.50, "min_hsc_gpa": 2.50, "min_total_gpa": 5.00,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
       "allows_second_timer": 1,
       "est_tuition_bdt": 390000,
       "source_url": "https://www.iub.edu.bd/admissions",
       "last_verified_at": "2026-01-18",
       "subjects": [],
       "scholarships": [
-        {"name": "Merit Waiver 50%", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 9.25}, "pct_tuition_waiver": 50,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.25},
-         "duration_semesters": null, "stackable": 0,
-         "source_url": "https://www.iub.edu.bd/admissions/scholarships",
-         "last_verified_at": "2026-01-18"}
+        {
+          "name": "Merit Waiver 50%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 9.25
+          },
+          "pct_tuition_waiver": 50,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.25
+          },
+          "duration_semesters": null,
+          "stackable": 0,
+          "source_url": "https://www.iub.edu.bd/admissions/scholarships",
+          "last_verified_at": "2026-01-18"
+        }
       ]
     },
     {
@@ -233,35 +461,324 @@
       "track": "General",
       "city": "Dhaka",
       "unit": null,
-      "min_ssc_gpa": 2.50, "min_hsc_gpa": 2.50, "min_total_gpa": 5.00,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
       "allows_second_timer": 1,
       "est_tuition_bdt": 280000,
       "source_url": "https://ulab.edu.bd/admissions",
       "last_verified_at": "2026-01-18",
       "subjects": [],
       "scholarships": [
-        {"name": "Merit Waiver 20%", "waiver_type": "merit",
-         "criteria": {"min_total_gpa": 7.50}, "pct_tuition_waiver": 20,
-         "covers_admission_fee": 0, "covers_other_fees": 0,
-         "retention": {"min_semester_cgpa": 3.00},
-         "duration_semesters": null, "stackable": 0,
-         "source_url": "https://ulab.edu.bd/admissions/scholarships",
-         "last_verified_at": "2026-01-18"}
+        {
+          "name": "Merit Waiver 20%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 7.5
+          },
+          "pct_tuition_waiver": 20,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.0
+          },
+          "duration_semesters": null,
+          "stackable": 0,
+          "source_url": "https://ulab.edu.bd/admissions/scholarships",
+          "last_verified_at": "2026-01-18"
+        }
+      ]
+    },
+    {
+      "key": "kuet",
+      "name": "Khulna University of Engineering & Technology (KUET)",
+      "type": "Public",
+      "track": "Engineering",
+      "city": "Khulna",
+      "unit": "A",
+      "min_ssc_gpa": 4.0,
+      "min_hsc_gpa": 4.0,
+      "min_total_gpa": 8.0,
+      "allows_second_timer": 1,
+      "second_timer_penalty": 3,
+      "est_tuition_bdt": 14000,
+      "source_url": "https://kuet.ac.bd/admission",
+      "last_verified_at": "2026-01-22",
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Physics",
+          "min_gpa": 4.0
+        },
+        {
+          "level": "hsc",
+          "subject": "Math",
+          "min_gpa": 4.0
+        }
+      ],
+      "cut_marks": [
+        {
+          "unit": "A",
+          "year": 2026,
+          "cut_mark": 118.0,
+          "seats": 540
+        },
+        {
+          "unit": "A",
+          "year": 2025,
+          "cut_mark": 116.5
+        }
+      ]
+    },
+    {
+      "key": "cuet",
+      "name": "Chittagong University of Engineering & Technology (CUET)",
+      "type": "Public",
+      "track": "Engineering",
+      "city": "Chattogram",
+      "unit": "A",
+      "min_ssc_gpa": 4.0,
+      "min_hsc_gpa": 4.0,
+      "min_total_gpa": 8.5,
+      "allows_second_timer": 1,
+      "second_timer_penalty": 3,
+      "est_tuition_bdt": 14000,
+      "source_url": "https://cuet.ac.bd/admission",
+      "last_verified_at": "2026-01-22",
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Physics",
+          "min_gpa": 4.0
+        },
+        {
+          "level": "hsc",
+          "subject": "Math",
+          "min_gpa": 4.0
+        }
+      ],
+      "cut_marks": [
+        {
+          "unit": "A",
+          "year": 2026,
+          "cut_mark": 124.0,
+          "seats": 570
+        },
+        {
+          "unit": "A",
+          "year": 2025,
+          "cut_mark": 122.0
+        }
+      ]
+    },
+    {
+      "key": "ru-general",
+      "name": "University of Rajshahi (Science Unit)",
+      "type": "Public",
+      "track": "General",
+      "city": "Rajshahi",
+      "unit": "C",
+      "min_ssc_gpa": 3.5,
+      "min_hsc_gpa": 3.5,
+      "min_total_gpa": 7.0,
+      "allows_second_timer": 1,
+      "second_timer_penalty": 3,
+      "est_tuition_bdt": 8000,
+      "source_url": "https://ru.ac.bd/admission",
+      "last_verified_at": "2026-01-22",
+      "subjects": [],
+      "cut_marks": [
+        {
+          "unit": "C",
+          "year": 2026,
+          "cut_mark": 96.0,
+          "seats": 1100
+        }
+      ]
+    },
+    {
+      "key": "premier-ctg",
+      "name": "Premier University Chittagong",
+      "type": "Private",
+      "track": "General",
+      "city": "Chattogram",
+      "unit": null,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
+      "est_tuition_bdt": 240000,
+      "source_url": "https://premier.edu.bd/admission",
+      "last_verified_at": "2026-01-22",
+      "subjects": [],
+      "scholarships": [
+        {
+          "name": "Merit Waiver 30%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 7.5
+          },
+          "pct_tuition_waiver": 30,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.0
+          },
+          "source_url": "https://premier.edu.bd/scholarships",
+          "last_verified_at": "2026-01-22"
+        },
+        {
+          "name": "Merit Waiver 50%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 9.0
+          },
+          "pct_tuition_waiver": 50,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.5
+          },
+          "source_url": "https://premier.edu.bd/scholarships",
+          "last_verified_at": "2026-01-22"
+        }
+      ]
+    },
+    {
+      "key": "ciu",
+      "name": "Chittagong Independent University",
+      "type": "Private",
+      "track": "General",
+      "city": "Chattogram",
+      "unit": null,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
+      "est_tuition_bdt": 260000,
+      "source_url": "https://ciu.edu.bd/admissions",
+      "last_verified_at": "2026-01-22",
+      "subjects": [],
+      "scholarships": [
+        {
+          "name": "Merit Waiver 25%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 7.0
+          },
+          "pct_tuition_waiver": 25,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.0
+          },
+          "source_url": "https://ciu.edu.bd/scholarships",
+          "last_verified_at": "2026-01-22"
+        }
+      ]
+    },
+    {
+      "key": "metropolitan-sylhet",
+      "name": "Metropolitan University, Sylhet",
+      "type": "Private",
+      "track": "General",
+      "city": "Sylhet",
+      "unit": null,
+      "min_ssc_gpa": 2.5,
+      "min_hsc_gpa": 2.5,
+      "min_total_gpa": 5.0,
+      "est_tuition_bdt": 250000,
+      "source_url": "https://metropolitan university.ac.bd/admissions",
+      "last_verified_at": "2026-01-22",
+      "subjects": [],
+      "scholarships": [
+        {
+          "name": "Merit Waiver 35%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 8.0
+          },
+          "pct_tuition_waiver": 35,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.25
+          },
+          "source_url": "https://metropolitanuniversity.ac.bd/scholarships",
+          "last_verified_at": "2026-01-22"
+        }
+      ]
+    },
+    {
+      "key": "ku-medical",
+      "name": "Khulna City Medical College",
+      "type": "Private",
+      "track": "Medical",
+      "city": "Khulna",
+      "unit": null,
+      "min_ssc_gpa": 3.0,
+      "min_hsc_gpa": 3.5,
+      "min_total_gpa": 7.0,
+      "est_tuition_bdt": 450000,
+      "source_url": "https://kcmc.edu.bd/admission",
+      "last_verified_at": "2026-01-22",
+      "subjects": [
+        {
+          "level": "hsc",
+          "subject": "Biology",
+          "min_gpa": 3.5
+        }
+      ],
+      "scholarships": [
+        {
+          "name": "Merit Waiver 20%",
+          "waiver_type": "merit",
+          "criteria": {
+            "min_total_gpa": 9.0
+          },
+          "pct_tuition_waiver": 20,
+          "covers_admission_fee": 0,
+          "covers_other_fees": 0,
+          "retention": {
+            "min_semester_cgpa": 3.5
+          },
+          "source_url": "https://kcmc.edu.bd/scholarships",
+          "last_verified_at": "2026-01-22"
+        }
       ]
     }
   ],
   "stories": [
-    {"name": "Tanvir Ahmed", "university": "BUET", "department": "CSE",
-     "ssc_gpa": 4.82, "hsc_gpa": 4.92, "is_second_timer": 1,
-     "story_summary": "Failed BUET first time by 6 marks, retook the year and got in with a second-timer penalty. The penalty was manageable — the strategy change was everything.",
-     "contact_channel": "email:tanvir@example.edu", "is_published": 1},
-    {"name": "Sumaiya Islam", "university": "North South University", "department": "EEE",
-     "ssc_gpa": 4.17, "hsc_gpa": 4.50, "is_second_timer": 0,
-     "story_summary": "Nobody told me my 9.17 total GPA qualified for a 50% merit waiver. A senior mentioned it two days before the deadline — it saved my family 6 lakh taka.",
-     "contact_channel": "linkedin:sumaiya-islam", "is_published": 1},
-    {"name": "Rakib Hasan", "university": "RUET", "department": "Mechanical",
-     "ssc_gpa": 4.50, "hsc_gpa": 4.33, "is_second_timer": 0,
-     "story_summary": "Total GPA 8.83, everyone said public engineering was out of reach. RUET accepted me — you just have to know where your GPA actually lands.",
-     "contact_channel": "whatsapp:rakib-mech", "is_published": 1}
+    {
+      "name": "Tanvir Ahmed",
+      "university": "BUET",
+      "department": "CSE",
+      "ssc_gpa": 4.82,
+      "hsc_gpa": 4.92,
+      "is_second_timer": 1,
+      "story_summary": "Failed BUET first time by 6 marks, retook the year and got in with a second-timer penalty. The penalty was manageable — the strategy change was everything.",
+      "contact_channel": "email:tanvir@example.edu",
+      "is_published": 1
+    },
+    {
+      "name": "Sumaiya Islam",
+      "university": "North South University",
+      "department": "EEE",
+      "ssc_gpa": 4.17,
+      "hsc_gpa": 4.5,
+      "is_second_timer": 0,
+      "story_summary": "Nobody told me my 9.17 total GPA qualified for a 50% merit waiver. A senior mentioned it two days before the deadline — it saved my family 6 lakh taka.",
+      "contact_channel": "linkedin:sumaiya-islam",
+      "is_published": 1
+    },
+    {
+      "name": "Rakib Hasan",
+      "university": "RUET",
+      "department": "Mechanical",
+      "ssc_gpa": 4.5,
+      "hsc_gpa": 4.33,
+      "is_second_timer": 0,
+      "story_summary": "Total GPA 8.83, everyone said public engineering was out of reach. RUET accepted me — you just have to know where your GPA actually lands.",
+      "contact_channel": "whatsapp:rakib-mech",
+      "is_published": 1
+    }
   ]
 }
