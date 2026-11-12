@@ -64,7 +64,10 @@ export default function Wizard({ onResult }) {
 
       <div className="space-y-4">
         {current.fields.map((f) => (
-          <Field key={f.field_id} field={f} answers={answers} setAnswers={setAnswers} />
+          <div key={f.field_id}>
+            <Field field={f} answers={answers} setAnswers={setAnswers} />
+            <FieldRequirement field={f} answers={answers} />
+          </div>
         ))}
       </div>
 
@@ -169,6 +172,28 @@ function Field({ field, answers, setAnswers }) {
       </select>
     </label>
   )
+}
+
+
+function fieldAnswered(f, answers) {
+  const v = answers[f.field_name]
+  const optional = f.validation_rules?.required === false
+  if (optional) return true
+  if (f.field_type === 'dropdown' && f.options?.some((o) => o.value === '')) return true
+  if (v === undefined || v === '') return false
+  if (Array.isArray(v)) return v.length > 0
+  return true
+}
+
+function FieldRequirement({ field, answers }) {
+  if (fieldAnswered(field, answers)) return null
+  const what = {
+    number_input: 'enter a value',
+    card_select: 'choose one of the options above',
+    multi_select: 'select at least one option',
+    dropdown: 'pick an option',
+  }[field.field_type] || 'answer this question'
+  return <p className="hint-warn">Required: {what} to continue.</p>
 }
 
 function LoadingCard() {

@@ -2,6 +2,7 @@ import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Wizard from './components/Wizard.jsx'
 import Results from './Results.jsx'
+import './index.css'
 import './components/style.css'
 
 function App() {
