@@ -3,6 +3,21 @@ import { getStories } from './components/api'
 
 const fmt = (n) => (n == null ? '—' : `৳${Number(n).toLocaleString('en-BD')}`)
 
+
+function topScholarships(scholarships) {
+  // dedupe by name+university, rank by waiver % desc, cap at 5
+  const seen = new Set()
+  return [...scholarships]
+    .sort((a, b) => b.pct_tuition_waiver - a.pct_tuition_waiver)
+    .filter((s) => {
+      const k = s.name + '|' + s.university
+      if (seen.has(k)) return false
+      seen.add(k)
+      return true
+    })
+    .slice(0, 5)
+}
+
 export default function Results({ result, onRestart }) {
   const { student_summary: s, matched_universities: unis } = result
   const eligible = unis.filter((u) => u.eligibility === 'eligible')
@@ -39,15 +54,27 @@ export default function Results({ result, onRestart }) {
       )}
 
       {result.matched_scholarships.length > 0 && (
-        <div className="card" style={{ border: '1px solid #6b5518' }}>
+        <div className="card" style={{ border: '2px solid #6b5518' }}>
           <h2>🎉 You qualify for {result.matched_scholarships.length} scholarship(s) you might not have known about</h2>
+          <p className="prompt" style={{ marginTop: 4 }}>
+            Ranked by waiver value — the best offers first:
+          </p>
           <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {result.matched_scholarships.map((sc, i) => (
-              <div key={i}>
-                <strong>{sc.name}</strong> — {sc.pct_tuition_waiver}% tuition waiver at {sc.university}
-                <a href={sc.source_url} target="_blank" rel="noreferrer" style={{ color: '#7ab8ff', marginLeft: 8 }}>source ↗</a>
+            {topScholarships(result.matched_scholarships).map((sc, i) => (
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <span>
+                  <span className="chip gold">{sc.pct_tuition_waiver}% off</span>
+                  <strong>{sc.name}</strong> at {sc.university}
+                  <a href={sc.source_url} target="_blank" rel="noreferrer" style={{ color: '#7ab8ff', marginLeft: 8 }}>source ↗</a>
+                </span>
               </div>
             ))}
+            {result.matched_scholarships.length > 5 && (
+              <p className="hint" style={{ marginTop: 6 }}>
+                + {result.matched_scholarships.length - 5} more — see the per-university cards below for the
+                waiver that applies to each.
+              </p>
+            )}
           </div>
         </div>
       )}
