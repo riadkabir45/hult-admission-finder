@@ -16,6 +16,8 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
 
 app.include_router(router)
 app.include_router(moderation_router)
+from app.api.users_admin import router as users_admin_router
+app.include_router(users_admin_router)
 
 
 @app.get("/health")

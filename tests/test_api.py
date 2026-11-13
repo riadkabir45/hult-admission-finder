@@ -126,6 +126,37 @@ def test_moderator_can_submit_and_review():
     assert r.status_code == 403
 
 
+def test_user_administration():
+    # non-admin cannot list users
+    for role in ("customer", "reporter", "moderator"):
+        r = client.get("/api/users", headers={"X-Role": role})
+        assert r.status_code == 403
+    r = client.get("/api/users", headers={"X-Role": "admin"})
+    assert r.status_code == 200
+    users = r.json()
+    assert len(users) >= 2
+    victim = next(u for u in users if u["username"] == "spammer_khalek")
+    # ban + verify
+    r = client.post(f"/api/users/{victim['user_id']}/ban", headers={"X-Role": "admin"})
+    assert r.status_code == 200 and r.json()["is_active"] is False
+    # unban
+    r = client.post(f"/api/users/{victim['user_id']}/unban", headers={"X-Role": "admin"})
+    assert r.json()["is_active"] is True
+    # promote customer -> reporter
+    r = client.post(f"/api/users/{victim['user_id']}/role", headers={"X-Role": "admin"},
+                    json={"role": "reporter"})
+    assert r.json()["role"] == "reporter"
+    # invalid role rejected
+    r = client.post(f"/api/users/{victim['user_id']}/role", headers={"X-Role": "admin"},
+                    json={"role": "superadmin"})
+    assert r.status_code == 422
+    # primary admin cannot be banned or demoted
+    boss = next(u for u in users if u["username"] == "admin")
+    assert client.post(f"/api/users/{boss['user_id']}/ban", headers={"X-Role": "admin"}).status_code == 400
+    assert client.post(f"/api/users/{boss['user_id']}/role", headers={"X-Role": "admin"},
+                       json={"role": "customer"}).status_code == 400
+
+
 def test_unknown_uni_404():
     r = client.post("/api/edits", headers={"X-Role": "reporter"},
                     json={"uni_key": "nope", "changes": {"min_total_gpa": 8},

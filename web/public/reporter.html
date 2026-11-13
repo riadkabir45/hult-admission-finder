@@ -55,6 +55,7 @@
   document.getElementById('nav').innerHTML = [
     ['/', 'Find my match'], ['/stories.html', 'Stories'],
     ['/reporter.html', 'Reporter'], ['/admin.html', 'Moderation'],
+    ['/users.html', 'Administration'],
   ].map(([h, l]) => `<a href="${h}" class="${location.pathname === h ? 'active' : ''}">${l}</a>`).join('');
 </script>
   <h1>Reporter — Submit a change</h1>

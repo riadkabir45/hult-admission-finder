@@ -16,6 +16,7 @@ function App() {
           <a href="/stories.html">Stories</a>
           <a href="/reporter.html">Reporter</a>
           <a href="/admin.html">Moderation</a>
+          <a href="/users.html">Administration</a>
         </nav>
         <button
           className="clear-data"

@@ -5,7 +5,7 @@ from datetime import date
 
 from app.db import SessionLocal, engine
 from app.models import (
-    Base, CutMarkHistory, FormField, FormOption, FormStep, MentorStory,
+    Base, CutMarkHistory, FormField, FormOption, FormStep, MentorStory, User,
     Scholarship, UniSubjectRequirement, University,
 )
 
@@ -95,6 +95,23 @@ DEFAULT_FORM_STEPS = [
         ],
     },
 ]
+
+
+DEMO_USERS = [
+    ("admin", "admin@demo.bd", "admin"),
+    ("moderator_nusrat", "nusrat@demo.bd", "moderator"),
+    ("reporter_tanvir", "tanvir@demo.bd", "reporter"),
+    ("reporter_rakib", "rakib@demo.bd", "reporter"),
+    ("student_rifat", "rifat@demo.bd", "customer"),
+    ("spammer_khalek", "khalek@demo.bd", "customer"),
+]
+
+def seed_users(session):
+    for username, email, role in DEMO_USERS:
+        if not session.query(User).filter_by(username=username).first():
+            session.add(User(username=username, email=email,
+                             password_hash="!", role=role, is_active=1))
+    session.commit()
 
 
 def load(reset: bool = False):
@@ -197,6 +214,8 @@ def load(reset: bool = False):
             if not db.query(MentorStory).filter_by(name=st["name"]).count():
                 db.add(MentorStory(**st))
         db.commit()
+
+        seed_users(db)
 
     print("Seed complete.")
     return data
