@@ -176,3 +176,14 @@ label.field-label { display: block; color: var(--muted); font-size: 0.85rem; mar
   overflow: visible;
 }
 .hint-slot p { margin: 0; line-height: 1.4; padding-top: 4px; }
+.topbar .clear-data {
+  margin-left: auto;
+  background: transparent;
+  color: var(--red, #f87171);
+  border: 1px solid var(--red, #f87171);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.topbar .clear-data:hover { background: rgba(248, 113, 113, 0.1); }
