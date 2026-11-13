@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporter — Submit a university data change</title>
+<style>
+  :root { --bg:#0b1120; --card:#141d33; --card2:#1c2947; --border:#2a3a5f; --text:#e5ecff;
+          --muted:#8ea0c4; --green:#34d399; --red:#f87171; --amber:#fbbf24; --gold:#f5c542; }
+  * { box-sizing:border-box; transition:none !important; animation:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif; }
+  .wrap { max-width:720px; margin:0 auto; padding:24px 16px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 20px; font-size:0.9rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px;
+          padding:16px; margin-bottom:16px; }
+  label { display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 4px; }
+  label:first-child { margin-top:0; }
+  .req::after { content:" *"; color:var(--amber); }
+  select, input, textarea { width:100%; background:var(--card2); color:var(--text);
+    border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.9rem; }
+  .two { display:flex; gap:12px; }
+  .two > div { flex:1; }
+  button { background:var(--gold); color:#111; border:0; border-radius:8px;
+    padding:10px 16px; font-weight:600; cursor:pointer; font-size:0.9rem; }
+  button.ghost { background:transparent; color:var(--red);
+    border:1px solid var(--red); padding:6px 12px; font-size:0.75rem; }
+  .err { color:var(--red); font-size:0.85rem; min-height:1.2em; margin:10px 0; }
+  .ok-msg { color:var(--green); font-size:0.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  th { text-align:left; color:var(--muted); font-weight:500; padding:6px 8px;
+       border-bottom:1px solid var(--border); }
+  td { padding:6px 8px; border-bottom:1px solid var(--border); }
+  .badge { padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:600; }
+  .pending { background:rgba(251,191,36,.15); color:var(--amber); }
+  .approved { background:rgba(52,211,153,.15); color:var(--green); }
+  .rejected { background:rgba(248,113,113,.15); color:var(--red); }
+  a { color:var(--gold); }
+  .topbar { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .topbar .ghost { margin-left:auto; }
+  code { background:var(--card2); padding:2px 6px; border-radius:6px; font-size:0.8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>Reporter — Submit a change</h1>
+    <a href="/admin.html" style="font-size:0.8rem">Moderation →</a>
+    <button class="ghost" onclick="clearData()">Clear data</button>
+  </div>
+  <p class="sub">Spotted outdated admission info? Submit the correction with an official
+     source. Every edit is reviewed by a moderator before it reaches students.</p>
+
+  <div class="card">
+    <div class="two">
+      <div>
+        <label class="req" for="uni">University</label>
+        <select id="uni"></select>
+      </div>
+      <div>
+        <label class="req" for="field">Field</label>
+        <select id="field">
+          <option value="min_total_gpa">Minimum total GPA</option>
+          <option value="min_ssc_gpa">Minimum SSC GPA</option>
+          <option value="min_hsc_gpa">Minimum HSC GPA</option>
+          <option value="allows_second_timer">Allows second timers</option>
+          <option value="second_timer_penalty">Second-timer penalty</option>
+          <option value="est_tuition_bdt">Estimated tuition (BDT/year)</option>
+        </select>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <label class="req" for="newval">New value</label>
+        <input id="newval" placeholder="e.g. 10.5">
+      </div>
+      <div>
+        <label for="note">Note (optional)</label>
+        <input id="note" placeholder="why is this changing?">
+      </div>
+    </div>
+    <label class="req" for="source">Official source URL</label>
+    <input id="source" placeholder="https://buet.ac.bd/admission">
+    <div class="err" id="err"></div>
+    <button onclick="submitEdit()">Submit for review</button>
+    <span class="ok-msg" id="ok"></span>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:0.9rem">My recent submissions</strong>
+    <table><thead><tr><th>Uni</th><th>Change</th><th>Status</th></tr></thead>
+    <tbody id="mine"></tbody></table>
+  </div>
+</div>
+
+<script>
+  const DEMO_KEY = 'hult_demo_edits';
+  const UNIS_KEY = 'hult_demo_unis';
+  const FIELDS = { min_total_gpa:'Minimum total GPA', min_ssc_gpa:'Minimum SSC GPA',
+    min_hsc_gpa:'Minimum HSC GPA', allows_second_timer:'Allows second timers',
+    second_timer_penalty:'Second-timer penalty', est_tuition_bdt:'Tuition (BDT)' };
+  const FMT = v => (typeof v === 'number' && FIELDS.est_tuition_bdt ? v.toLocaleString() : v);
+
+  async function loadUnis() {
+    let unis = [];
+    try {
+      const r = await fetch('/api/form/config');
+      if (r.ok) {
+        // university picker comes from the match API shape instead: use seed list endpoint fallback
+      }
+    } catch (e) {}
+    try {
+      const r = await fetch('/api/stories');
+    } catch (e) {}
+    // universities: try a light listing from edits endpoint? none exists -> use demo list
+    unis = JSON.parse(localStorage.getItem(UNIS_KEY) || 'null');
+    if (!unis) {
+      unis = ['buet','ruet','cuet','kuet','dmc','dhu','nsu','brac','iub','aiub','ulab','metropolitan'];
+      // try to enrich names from the API match config is not needed for demo
+      localStorage.setItem(UNIS_KEY, JSON.stringify(unis));
+    }
+    const sel = document.getElementById('uni');
+    sel.innerHTML = unis.map(u => `<option value="${u}">${u}</option>`).join('');
+  }
+
+  function store() { return JSON.parse(localStorage.getItem(DEMO_KEY) || '[]'); }
+  function setStore(s) { localStorage.setItem(DEMO_KEY, JSON.stringify(s)); }
+
+  async function submitEdit() {
+    const err = document.getElementById('err'), ok = document.getElementById('ok');
+    err.textContent = ''; ok.textContent = '';
+    const uni = document.getElementById('uni').value;
+    const field = document.getElementById('field').value;
+    const raw = document.getElementById('newval').value.trim();
+    const note = document.getElementById('note').value.trim();
+    const source = document.getElementById('source').value.trim();
+
+    // client-side validation mirroring the server's governance rules
+    if (!raw) { err.textContent = 'New value is required.'; return; }
+    if (!source || !/^https?:\/\//.test(source)) {
+      err.textContent = 'An official source URL is required — edits without a source are rejected.'; return; }
+    let val;
+    if (field === 'allows_second_timer') {
+      val = raw === '1' || raw.toLowerCase() === 'true' ? 1 : 0;
+    } else {
+      val = parseFloat(raw);
+      if (isNaN(val)) { err.textContent = 'Value must be a number for ' + FIELDS[field] + '.'; return; }
+    }
+    const numericFields = ['min_total_gpa','min_ssc_gpa','min_hsc_gpa','second_timer_penalty','est_tuition_bdt'];
+    if (field === 'est_tuition_bdt' && (val < 0 || val > 2000000)) {
+      err.textContent = 'Tuition out of plausible range (0–2,000,000 BDT/year).'; return; }
+    if (numericFields.includes(field) && field !== 'est_tuition_bdt' && (val < 0 || val > 100)) {
+      err.textContent = 'Value out of plausible range (0–100).'; return; }
+
+    const edit = { edit_id: 'R' + Date.now().toString(36), uni_key: uni,
+      status: 'pending', diff_json: { changes: { [field]: val } },
+      source_url: source, note: note || null, approved_by: null };
+    const s = store(); s.unshift(edit); setStore(s);
+    document.getElementById('newval').value = '';
+    document.getElementById('note').value = '';
+    document.getElementById('source').value = '';
+    ok.textContent = '✓ Submitted — a moderator will review it.';
+    renderMine();
+  }
+
+  function renderMine() {
+    const s = store();
+    const mine = document.getElementById('mine');
+    const rows = s.slice(0, 8).map(e => {
+      const [[f, v]] = Object.entries(e.diff_json.changes);
+      return `<tr><td><code>${e.uni_key}</code></td>
+        <td>${FIELDS[f] || f} → <strong>${FMT(v)}</strong></td>
+        <td><span class="badge ${e.status}">${e.status}</span></td></tr>`;
+    });
+    mine.innerHTML = rows.length ? rows.join('')
+      : '<tr><td colspan="3" style="color:var(--muted)">No submissions yet.</td></tr>';
+  }
+
+  function clearData() {
+    localStorage.removeItem(DEMO_KEY);
+    localStorage.removeItem(UNIS_KEY);
+    loadUnis(); renderMine();
+  }
+
+  loadUnis(); renderMine();
+</script>
+</body>
+</html>

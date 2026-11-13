@@ -82,7 +82,7 @@
         const uni = e.uni_key || ('uni #' + e.uni_id);
         d.innerHTML = `
           <div class="who">Edit #${e.edit_id} — ${uni} — ${e.status} ${e.approved_by ? '(approved by user #' + e.approved_by + ')' : ''}</div>
-          <div class="diff">Before: <code>${JSON.stringify(e.diff_json.before)}</code></div>
+          <div class="diff">Before: <code>${e.diff_json.before ? JSON.stringify(e.diff_json.before) : '(current engine value)'}</code></div>
           <div class="diff">After: <code>${JSON.stringify(e.diff_json.changes)}</code></div>
           <div class="src">Source: ${e.source_url || '— (no source!)'}</div>
           ${e.status === 'pending' ? '<button class="ok" onclick="act(\'' + e.edit_id + '\', \'approve\')">Approve</button><button class="no" onclick="act(\'' + e.edit_id + '\', \'reject\')">Reject</button>' : ''}`;
