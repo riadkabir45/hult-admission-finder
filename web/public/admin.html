@@ -59,12 +59,21 @@
     async function load() {
       const err = document.getElementById('err'); err.textContent = '';
       const st = document.getElementById('status').value;
-      let items = [];
+      seedDemo();
+      // Merge API rows into the localStorage store (API is just the initial source;
+      // ALL state transitions happen in localStorage to simulate statefulness w/o db)
       try {
-        const r = await fetch(`/api/edits?status=${st === 'all' ? 'pending' : st}`, { headers: { 'X-Role': 'admin' } });
-        if (r.ok) items = await r.json();
-      } catch (e) { /* API down -> local */ }
-      if (!items.length) items = loadLocal(st);
+        const r = await fetch('/api/edits?status=all', { headers: { 'X-Role': 'admin' } });
+        if (r.ok) {
+          const remote = await r.json();
+          const store = JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
+          const known = new Set(store.map(e => String(e.edit_id)));
+          for (const e of remote) if (!known.has(String(e.edit_id))) store.push(e);
+          localStorage.setItem(DEMO_KEY, JSON.stringify(store));
+        }
+      } catch (e) { /* API down -> local only */ }
+      const all = JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
+      const items = st === 'all' ? all : all.filter(e => e.status === st);
       const list = document.getElementById('list');
       if (!items.length) { list.innerHTML = '<p class="empty">No edits in this state.</p>'; return; }
       list.innerHTML = '';
@@ -76,23 +85,17 @@
           <div class="diff">Before: <code>${JSON.stringify(e.diff_json.before)}</code></div>
           <div class="diff">After: <code>${JSON.stringify(e.diff_json.changes)}</code></div>
           <div class="src">Source: ${e.source_url || '— (no source!)'}</div>
-          ${e.status === 'pending' ? '<button class="ok" onclick="act(' + e.edit_id + ', \'approve\')">Approve</button><button class="no" onclick="act(' + e.edit_id + ', \'reject\')">Reject</button>' : ''}`;
+          ${e.status === 'pending' ? '<button class="ok" onclick="act(\'' + e.edit_id + '\', \'approve\')">Approve</button><button class="no" onclick="act(\'' + e.edit_id + '\', \'reject\')">Reject</button>' : ''}`;
         list.appendChild(d);
       }
     }
     async function act(id, action) {
-      if (String(id).startsWith('L')) {
-        const all = JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
-        for (const e of all) if (String(e.edit_id) === String(id)) {
-          e.status = action === 'approve' ? 'approved' : 'rejected';
-          e.approved_by = 1;
-        }
-        localStorage.setItem(DEMO_KEY, JSON.stringify(all));
-        load();
-        return;
+      const all = JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
+      for (const e of all) if (String(e.edit_id) === String(id)) {
+        e.status = action === 'approve' ? 'approved' : 'rejected';
+        e.approved_by = 1;
       }
-      const r = await fetch(`/api/edits/${id}/${action}`, { method: 'POST', headers: { 'X-Role': 'admin' } });
-      if (!r.ok) { document.getElementById('err').textContent = 'Failed: ' + (await r.json()).detail; }
+      localStorage.setItem(DEMO_KEY, JSON.stringify(all));
       load();
     }
 
