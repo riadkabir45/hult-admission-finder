@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.auth import current_role, demo_user_id, require_admin, require_reporter
+from app.api.auth import current_role, demo_user_id, require_admin, require_moderator, require_reporter
 from app.db import get_db
 from app.models import University, UniversityEdit
 
@@ -91,7 +91,7 @@ def list_edits(status: str = "pending", role: str = Depends(require_reporter),
 
 
 @router.post("/{edit_id}/approve")
-def approve_edit(edit_id: int, role: str = Depends(require_admin),
+def approve_edit(edit_id: int, role: str = Depends(require_moderator),
                  db: Session = Depends(get_db)):
     edit = db.get(UniversityEdit, edit_id)
     if not edit:
@@ -111,7 +111,7 @@ def approve_edit(edit_id: int, role: str = Depends(require_admin),
 
 
 @router.post("/{edit_id}/reject")
-def reject_edit(edit_id: int, role: str = Depends(require_admin),
+def reject_edit(edit_id: int, role: str = Depends(require_moderator),
                 db: Session = Depends(get_db)):
     edit = db.get(UniversityEdit, edit_id)
     if not edit:

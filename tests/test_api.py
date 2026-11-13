@@ -81,12 +81,14 @@ def test_edit_workflow_submit_approve():
     edit_id = r.json()["edit_id"]
     assert r.json()["status"] == "pending"
 
-    # customer cannot approve
+    # customer and reporter cannot approve (separation of duties)
     r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Role": "customer"})
     assert r.status_code == 403
+    r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Role": "reporter"})
+    assert r.status_code == 403
 
-    # admin approves -> applied to university row
-    r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Role": "admin"})
+    # moderator approves -> applied to university row
+    r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Role": "moderator"})
     assert r.status_code == 200 and r.json()["status"] == "approved"
 
     from app.models import University
@@ -106,8 +108,22 @@ def test_edit_reject():
                     json={"uni_key": uni_key, "changes": {"est_tuition_bdt": 13000},
                           "source_url": "https://example.edu/fees"})
     edit_id = r.json()["edit_id"]
-    r = client.post(f"/api/edits/{edit_id}/reject", headers={"X-Role": "admin"})
+    r = client.post(f"/api/edits/{edit_id}/reject", headers={"X-Role": "moderator"})
     assert r.status_code == 200 and r.json()["status"] == "rejected"
+
+
+def test_moderator_can_submit_and_review():
+    uni_key = _first_uni_key()
+    r = client.post("/api/edits", headers={"X-Role": "moderator"},
+                    json={"uni_key": uni_key, "changes": {"est_tuition_bdt": 999},
+                          "source_url": "https://example.edu/fees"})
+    assert r.status_code == 201
+    # moderator sees the queue
+    r = client.get("/api/edits?status=pending", headers={"X-Role": "moderator"})
+    assert r.status_code == 200
+    # customer cannot even see the queue
+    r = client.get("/api/edits", headers={"X-Role": "customer"})
+    assert r.status_code == 403
 
 
 def test_unknown_uni_404():

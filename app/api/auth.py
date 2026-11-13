@@ -12,8 +12,8 @@ from app.models import User
 
 
 def current_role(x_role: str | None = Header(default=None)) -> str:
-    if x_role not in ("customer", "reporter", "admin"):
-        raise HTTPException(status_code=401, detail="Provide X-Role: customer|reporter|admin (demo stub auth)")
+    if x_role not in ("customer", "reporter", "moderator", "admin"):
+        raise HTTPException(status_code=401, detail="Provide X-Role: customer|reporter|moderator|admin (demo stub auth)")
     return x_role
 
 
@@ -23,9 +23,17 @@ def require_admin(role: str = Depends(current_role)) -> str:
     return role
 
 
+def require_moderator(role: str = Depends(current_role)) -> str:
+    """Moderation queue: moderators and admins can review/approve/reject."""
+    if role not in ("moderator", "admin"):
+        raise HTTPException(status_code=403, detail="Moderator or admin only")
+    return role
+
+
 def require_reporter(role: str = Depends(current_role)) -> str:
-    if role not in ("reporter", "admin"):
-        raise HTTPException(status_code=403, detail="Reporter or admin only")
+    """Submitting edits: reporters, moderators and admins."""
+    if role not in ("reporter", "moderator", "admin"):
+        raise HTTPException(status_code=403, detail="Reporter, moderator or admin only")
     return role
 
 

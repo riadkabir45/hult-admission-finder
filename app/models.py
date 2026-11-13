@@ -15,7 +15,7 @@ class User(Base):
     username = Column(String, unique=True, nullable=False)
     email = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
-    role = Column(String, CheckConstraint("role IN ('customer','reporter','admin')"),
+    role = Column(String, CheckConstraint("role IN ('customer','reporter','moderator','admin')"),
                   default="customer", nullable=False)
     is_active = Column(Integer, default=1)
     created_at = Column(DateTime, default=None)  # server default set in DDL
