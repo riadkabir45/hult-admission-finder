@@ -40,12 +40,24 @@
   .topbar { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
   .topbar .ghost { margin-left:auto; }
   code { background:var(--card2); padding:2px 6px; border-radius:6px; font-size:0.8rem; }
+  .nav { display:flex; gap:4px; background:var(--card); border:1px solid var(--border);
+         border-radius:10px; padding:4px; margin-bottom:16px; flex-wrap:wrap; }
+  .nav a { color:var(--muted); text-decoration:none; font-size:0.8rem; padding:6px 12px;
+           border-radius:8px; }
+  .nav a.active, .nav a:hover { background:var(--card2, var(--card)); color:var(--text); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
-    <h1>Reporter — Submit a change</h1>
+      <div class="nav" id="nav"></div>
+<script>
+  document.getElementById('nav').innerHTML = [
+    ['/', 'Find my match'], ['/stories.html', 'Stories'],
+    ['/reporter.html', 'Reporter'], ['/admin.html', 'Moderation'],
+  ].map(([h, l]) => `<a href="${h}" class="${location.pathname === h ? 'active' : ''}">${l}</a>`).join('');
+</script>
+  <h1>Reporter — Submit a change</h1>
     <a href="/admin.html" style="font-size:0.8rem">Moderation →</a>
     <button class="ghost" onclick="clearData()">Clear data</button>
   </div>

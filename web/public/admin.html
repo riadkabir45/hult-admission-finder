@@ -16,9 +16,21 @@
     .row { display:flex; gap:10px; align-items:center; margin-bottom:24px; }
     select, input { background:#1c2947; color:#e5ecff; border:1px solid #2a2947; border-radius:8px; padding:8px; }
     .err { color:#f87171; font-size:.85rem; }
-  </style>
+    .nav { display:flex; gap:4px; background:var(--card); border:1px solid var(--border);
+         border-radius:10px; padding:4px; margin-bottom:16px; flex-wrap:wrap; }
+  .nav a { color:var(--muted); text-decoration:none; font-size:0.8rem; padding:6px 12px;
+           border-radius:8px; }
+  .nav a.active, .nav a:hover { background:var(--card2, var(--card)); color:var(--text); }
+</style>
 </head>
 <body>
+    <div class="nav" id="nav"></div>
+<script>
+  document.getElementById('nav').innerHTML = [
+    ['/', 'Find my match'], ['/stories.html', 'Stories'],
+    ['/reporter.html', 'Reporter'], ['/admin.html', 'Moderation'],
+  ].map(([h, l]) => `<a href="${h}" class="${location.pathname === h ? 'active' : ''}">${l}</a>`).join('');
+</script>
   <h1>Admin — University data moderation</h1>
   <p class="sub">Reporter-submitted rule changes. Approving applies the change to the live matching engine.</p>
   <div class="row">

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentor stories — seniors who've been there</title>
+<style>
+  :root { --bg:#0b1120; --card:#141d33; --card2:#1c2947; --border:#2a3a5f; --text:#e5ecff;
+          --muted:#8ea0c4; --green:#34d399; --red:#f87171; --amber:#fbbf24; --gold:#f5c542; }
+  * { box-sizing:border-box; transition:none !important; animation:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:24px 16px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 20px; font-size:0.9rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px;
+          padding:16px; margin-bottom:14px; }
+  .who { display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+  .avatar { width:38px; height:38px; border-radius:50%; background:var(--card2);
+            border:1px solid var(--border); display:flex; align-items:center;
+            justify-content:center; font-weight:700; color:var(--gold); }
+  .name { font-weight:600; font-size:0.95rem; }
+  .meta { color:var(--muted); font-size:0.78rem; }
+  .quote { font-size:0.9rem; line-height:1.55; color:var(--text); }
+  .tags { margin-top:10px; display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { background:var(--card2); border:1px solid var(--border); color:var(--muted);
+         border-radius:999px; padding:2px 10px; font-size:0.72rem; }
+  .tag.gold { color:var(--gold); border-color:#6b5518; }
+  .nav { display:flex; gap:4px; background:var(--card); border:1px solid var(--border);
+         border-radius:10px; padding:4px; margin-bottom:16px; flex-wrap:wrap; }
+  .nav a { color:var(--muted); text-decoration:none; font-size:0.8rem; padding:6px 12px;
+           border-radius:8px; }
+  .nav a.active, .nav a:hover { background:var(--card2); color:var(--text); }
+  .nav .clear { color:var(--red); margin-left:auto; cursor:pointer; }
+  .empty { color:var(--muted); text-align:center; padding:30px 0; }
+  select { background:var(--card2); color:var(--text); border:1px solid var(--border);
+           border-radius:8px; padding:6px 10px; font-size:0.85rem; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav" id="nav"></div>
+  <h1>Mentor stories</h1>
+  <p class="sub">Seniors who went through the same confusion — what they wish they had known.</p>
+  <select id="filter" onchange="render()">
+    <option value="">All stories</option>
+    <option value="second_timer">Second-timer experiences</option>
+    <option value="scholarship">Scholarship wins</option>
+    <option value="engineering">Engineering</option>
+    <option value="medical">Medical</option>
+    <option value="business">Business</option>
+  </select>
+  <div id="list"></div>
+</div>
+
+<script>
+  const NAV = [
+    ['/', 'Find my match'],
+    ['/stories.html', 'Stories'],
+    ['/reporter.html', 'Reporter'],
+    ['/admin.html', 'Moderation'],
+  ];
+  const DEMO_KEY = 'hult_demo_stories';
+  function renderNav() {
+    const here = location.pathname;
+    document.getElementById('nav').innerHTML = NAV.map(([href, label]) =>
+      `<a href="${href}" class="${here === href ? 'active' : ''}">${label}</a>`
+    ).join('') + '<span class="clear" onclick="clearData()">Clear data</span>';
+  }
+
+  function seedDemo() {
+    if (localStorage.getItem(DEMO_KEY)) return;
+    const demo = [
+      { name: 'Tanvir H.', uni: 'BUET, CSE \u201924', tags: ['engineering','scholarship'],
+        quote: 'I scored 128 and thought BUET was done. My senior told me about the second round shift \u2014 3 marks was all I needed. Nobody tells you the cut moves every year.' },
+      { name: 'Nusrat J.', uni: 'NSU, EEE \u201925', tags: ['scholarship','business'],
+        quote: 'Private university felt impossible for us. I qualified for a 50% merit waiver and didn\u2019t know until a friend mentioned it \u2014 nobody from my school even applied.' },
+      { name: 'Rakib M.', uni: 'DMC, MBBS \u201923', tags: ['medical','second_timer'],
+        quote: 'Second attempt, and everyone acted like it was shameful. Medical admission doesn\u2019t care about your first score \u2014 only this year\u2019s one. I got in.' },
+      { name: 'Sadia K.', uni: 'RUET, Civil \u201926', tags: ['engineering','second_timer'],
+        quote: 'I paid 400k at a private university for one year before I learned RUET accepts second timers with a small penalty. Ask about the penalty rule before you pay anything.' },
+      { name: 'Imran S.', uni: 'BRAC, BBA \u201925', tags: ['business','scholarship'],
+        quote: 'The waiver had a CGPA retention clause \u2014 keep 3.5 or lose it. My cousin lost his. Know the fine print before, not after.' },
+    ];
+    localStorage.setItem(DEMO_KEY, JSON.stringify(demo));
+  }
+
+  async function fetchApi(filter) {
+    try {
+      const r = await fetch('/api/stories');
+      if (r.ok) {
+        const data = await r.json();
+        const arr = Array.isArray(data) ? data : (data.stories || []);
+        return arr.map(s => ({
+          name: s.name || s.mentor_name || 'Senior',
+          uni: s.uni || s.background || '',
+          tags: s.tags || [s.track].filter(Boolean),
+          quote: s.quote || s.story || s.message || ''
+        }));
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function render() {
+    const filter = document.getElementById('filter').value;
+    seedDemo();
+    let items = JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
+    const api = await fetchApi(filter);
+    if (api && api.length) items = api;
+    if (filter) items = items.filter(s => (s.tags || []).includes(filter));
+    const list = document.getElementById('list');
+    if (!items.length) { list.innerHTML = '<div class="empty">No stories match this filter yet.</div>'; return; }
+    list.innerHTML = items.map(s => {
+      const initials = (s.name || '?').split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+      return `<div class="card">
+        <div class="who"><div class="avatar">${initials}</div>
+          <div><div class="name">${s.name}</div><div class="meta">${s.uni}</div></div></div>
+        <div class="quote">\u201C${s.quote}\u201D</div>
+        <div class="tags">${(s.tags || []).map(t => `<span class="tag ${t === 'scholarship' ? 'gold' : ''}">${t}</span>`).join('')}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function clearData() { localStorage.removeItem(DEMO_KEY); render(); }
+  renderNav(); render();
+</script>
+</body>
+</html>

@@ -11,7 +11,12 @@ function App() {
     <div className="shell">
       <header className="topbar">
         <span className="logo">🎓 Admission Finder</span>
-        <span className="tagline">Know before you apply — built for students with no counselor</span>
+        <nav className="mainnav">
+          <a href="/" className={result ? '' : 'active'}>Find my match</a>
+          <a href="/stories.html">Stories</a>
+          <a href="/reporter.html">Reporter</a>
+          <a href="/admin.html">Moderation</a>
+        </nav>
         <button
           className="clear-data"
           onClick={() => { localStorage.clear(); if (result) setResult(null); window.location.reload() }}
