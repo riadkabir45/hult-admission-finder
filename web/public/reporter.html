@@ -4,47 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reporter — Submit a university data change</title>
+<link rel="stylesheet" href="/theme.css">
 <style>
-  :root { --bg:#0b1120; --card:#141d33; --card2:#1c2947; --border:#2a3a5f; --text:#e5ecff;
-          --muted:#8ea0c4; --green:#34d399; --red:#f87171; --amber:#fbbf24; --gold:#f5c542; }
-  * { box-sizing:border-box; transition:none !important; animation:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif; }
-  .wrap { max-width:720px; margin:0 auto; padding:24px 16px; }
-  h1 { font-size:1.4rem; margin:0 0 4px; }
-  p.sub { color:var(--muted); margin:0 0 20px; font-size:0.9rem; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:12px;
-          padding:16px; margin-bottom:16px; }
-  label { display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 4px; }
-  label:first-child { margin-top:0; }
-  .req::after { content:" *"; color:var(--amber); }
-  select, input, textarea { width:100%; background:var(--card2); color:var(--text);
-    border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.9rem; }
-  .two { display:flex; gap:12px; }
-  .two > div { flex:1; }
-  button { background:var(--gold); color:#111; border:0; border-radius:8px;
-    padding:10px 16px; font-weight:600; cursor:pointer; font-size:0.9rem; }
-  button.ghost { background:transparent; color:var(--red);
-    border:1px solid var(--red); padding:6px 12px; font-size:0.75rem; }
-  .err { color:var(--red); font-size:0.85rem; min-height:1.2em; margin:10px 0; }
-  .ok-msg { color:var(--green); font-size:0.9rem; }
-  table { width:100%; border-collapse:collapse; font-size:0.85rem; }
-  th { text-align:left; color:var(--muted); font-weight:500; padding:6px 8px;
-       border-bottom:1px solid var(--border); }
-  td { padding:6px 8px; border-bottom:1px solid var(--border); }
-  .badge { padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:600; }
-  .pending { background:rgba(251,191,36,.15); color:var(--amber); }
-  .approved { background:rgba(52,211,153,.15); color:var(--green); }
-  .rejected { background:rgba(248,113,113,.15); color:var(--red); }
-  a { color:var(--gold); }
-  .topbar { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
-  .topbar .ghost { margin-left:auto; }
-  code { background:var(--card2); padding:2px 6px; border-radius:6px; font-size:0.8rem; }
-  .nav { display:flex; gap:4px; background:var(--card); border:1px solid var(--border);
-         border-radius:10px; padding:4px; margin-bottom:16px; flex-wrap:wrap; }
-  .nav a { color:var(--muted); text-decoration:none; font-size:0.8rem; padding:6px 12px;
-           border-radius:8px; }
-  .nav a.active, .nav a:hover { background:var(--card2, var(--card)); color:var(--text); }
+
 </style>
 </head>
 <body>
@@ -52,11 +14,12 @@
   <div class="topbar">
       <div class="nav" id="nav"></div>
 <script>
-  document.getElementById('nav').innerHTML = [
+  document.getElementById('nav').innerHTML = [['/', '\🎓 Admission Finder', 'brand'],
+    
     ['/', 'Find my match'], ['/stories.html', 'Stories'],
     ['/reporter.html', 'Reporter'], ['/admin.html', 'Moderation'],
     ['/users.html', 'Administration'],
-  ].map(([h, l]) => `<a href="${h}" class="${location.pathname === h ? 'active' : ''}">${l}</a>`).join('');
+  ].map(([h, l, c]) => `<a href="${h}" class="${[c || '', location.pathname === h ? 'active' : ''].filter(Boolean).join(' ')}">${l}</a>`).join('');
 </script>
   <h1>Reporter — Submit a change</h1>
     <a href="/admin.html" style="font-size:0.8rem">Moderation →</a>

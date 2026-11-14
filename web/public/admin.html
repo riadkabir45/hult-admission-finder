@@ -3,34 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <title>Admin — Edit Moderation</title>
-  <style>
-    body { background:#0b1120; color:#e5ecff; font-family:system-ui,sans-serif; margin:0; padding:32px; max-width:760px; }
-    h1 { font-size:1.3rem; margin:0 0 4px; } p.sub { color:#8ea0c4; margin:0 0 24px; font-size:.9rem; }
-    .card { background:#141d33; border:1px solid #2a2947; border-radius:12px; padding:16px; margin-bottom:14px; }
-    .card .who { font-size:.85rem; color:#8ea0c4; margin-bottom:8px; }
-    .card .diff { font-size:.9rem; } .card .diff code { color:#fbbf24; }
-    .card .src { font-size:.8rem; color:#64748b; margin-top:6px; }
-    button { border:1px solid #2a2947; background:#1c2947; color:#e5ecff; border-radius:8px; padding:8px 14px; cursor:pointer; margin-right:8px; }
-    button.ok { border-color:#34d399; color:#34d399; } button.no { border-color:#f87171; color:#f87171; }
-    .empty { color:#8ea0c4; font-size:.95rem; }
-    .row { display:flex; gap:10px; align-items:center; margin-bottom:24px; }
-    select, input { background:#1c2947; color:#e5ecff; border:1px solid #2a2947; border-radius:8px; padding:8px; }
-    .err { color:#f87171; font-size:.85rem; }
-    .nav { display:flex; gap:4px; background:var(--card); border:1px solid var(--border);
-         border-radius:10px; padding:4px; margin-bottom:16px; flex-wrap:wrap; }
-  .nav a { color:var(--muted); text-decoration:none; font-size:0.8rem; padding:6px 12px;
-           border-radius:8px; }
-  .nav a.active, .nav a:hover { background:var(--card2, var(--card)); color:var(--text); }
+  <link rel="stylesheet" href="/theme.css">
+<style>
+.who { color: var(--muted); font-size: 0.8rem; margin-bottom: 6px; }
+  .diff { font-size: 0.88rem; margin: 4px 0; }
+  .src { font-size: 0.8rem; margin-top: 6px; word-break: break-all; }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .row label { margin: 0; }
+  .row select { width: auto; }
+  .statusrow button { margin-left: auto; }
 </style>
 </head>
 <body>
     <div class="nav" id="nav"></div>
 <script>
-  document.getElementById('nav').innerHTML = [
+  document.getElementById('nav').innerHTML = [['/', '\🎓 Admission Finder', 'brand'],
+    
     ['/', 'Find my match'], ['/stories.html', 'Stories'],
     ['/reporter.html', 'Reporter'], ['/admin.html', 'Moderation'],
     ['/users.html', 'Administration'],
-  ].map(([h, l]) => `<a href="${h}" class="${location.pathname === h ? 'active' : ''}">${l}</a>`).join('');
+  ].map(([h, l, c]) => `<a href="${h}" class="${[c || '', location.pathname === h ? 'active' : ''].filter(Boolean).join(' ')}">${l}</a>`).join('');
 </script>
   <h1>Admin — University data moderation</h1>
   <p class="sub">Reporter-submitted rule changes. Approving applies the change to the live matching engine.</p>

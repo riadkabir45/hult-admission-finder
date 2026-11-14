@@ -4,45 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Administration — Users & roles</title>
+<link rel="stylesheet" href="/theme.css">
 <style>
-  :root { --bg:#0b1120; --card:#141d33; --card2:#1c2947; --border:#2a3a5f; --text:#e5ecff;
-          --muted:#8ea0c4; --green:#34d399; --red:#f87171; --amber:#fbbf24; --gold:#f5c542; }
-  * { box-sizing:border-box; transition:none !important; animation:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif; }
-  .wrap { max-width:760px; margin:0 auto; padding:24px 16px; }
-  h1 { font-size:1.4rem; margin:0 0 4px; }
-  p.sub { color:var(--muted); margin:0 0 20px; font-size:0.9rem; }
-  .nav { display:flex; gap:4px; background:var(--card); border:1px solid var(--border);
-         border-radius:10px; padding:4px; margin-bottom:16px; flex-wrap:wrap; }
-  .nav a { color:var(--muted); text-decoration:none; font-size:0.8rem; padding:6px 12px;
-           border-radius:8px; }
-  .nav a.active, .nav a:hover { background:var(--card2); color:var(--text); }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:12px;
-          padding:14px 16px; margin-bottom:10px; }
-  .row { display:flex; align-items:center; gap:10px; }
-  .avatar { width:36px; height:36px; border-radius:50%; background:var(--card2);
-            border:1px solid var(--border); display:flex; align-items:center;
-            justify-content:center; font-weight:700; color:var(--gold); flex-shrink:0; }
-  .name { font-weight:600; font-size:0.92rem; }
-  .email { color:var(--muted); font-size:0.76rem; }
-  .grow { flex:1; }
-  .badge { padding:2px 10px; border-radius:999px; font-size:0.7rem; font-weight:600; }
-  .b-admin { background:rgba(245,197,66,.15); color:var(--gold); }
-  .b-moderator { background:rgba(251,191,36,.15); color:var(--amber); }
-  .b-reporter { background:rgba(52,211,153,.15); color:var(--green); }
-  .b-customer { background:var(--card2); color:var(--muted); }
-  .b-banned { background:rgba(248,113,113,.15); color:var(--red); }
-  select { background:var(--card2); color:var(--text); border:1px solid var(--border);
-           border-radius:8px; padding:6px 8px; font-size:0.78rem; }
-  button { border:0; border-radius:8px; padding:7px 12px; font-weight:600;
-           cursor:pointer; font-size:0.78rem; }
-  .ok { background:var(--green); color:#0b1120; }
-  .no { background:transparent; color:var(--red); border:1px solid var(--red); }
-  button:disabled { opacity:0.35; cursor:not-allowed; }
-  .err { color:var(--red); font-size:0.85rem; min-height:1.2em; margin:8px 0; }
-  .hint { color:var(--muted); font-size:0.75rem; margin-top:6px; }
-  .clear { color:var(--red); cursor:pointer; font-size:0.8rem; padding:6px 12px; }
+.row { display: flex; align-items: center; gap: 12px; }
+  .grow { flex: 1; }
+  .name { font-weight: 600; font-size: 0.92rem; }
+  .email { color: var(--muted); font-size: 0.76rem; }
+  .row select { width: auto; }
 </style>
 </head>
 <body>
@@ -56,11 +24,12 @@
 </div>
 
 <script>
-  document.getElementById('nav').innerHTML = [
+  document.getElementById('nav').innerHTML = [['/', '\🎓 Admission Finder', 'brand'],
+    
     ['/', 'Find my match'], ['/stories.html', 'Stories'],
     ['/reporter.html', 'Reporter'], ['/admin.html', 'Moderation'],
     ['/users.html', 'Administration'],
-  ].map(([h, l]) => `<a href="${h}" class="${location.pathname === h ? 'active' : ''}">${l}</a>`).join('')
+  ].map(([h, l, c]) => `<a href="${h}" class="${[c || '', location.pathname === h ? 'active' : ''].filter(Boolean).join(' ')}">${l}</a>`).join('')
     + '<span class="clear" onclick="clearData()">Clear data</span>';
 
   const USERS_KEY = 'hult_demo_users';
