@@ -119,15 +119,13 @@ export default function ReporterPage() {
               const before = e.diff_json.before && f in e.diff_json.before ? e.diff_json.before[f] : null
               return (
                 <div key={e.edit_id} className="sub-row">
-                  <code className="sub-uni">{e.uni_key}</code>
-                  <div className="sub-change">
+                  <span className="sub-uni">{e.uni_key}</span>
+                  <span className="sub-line">
                     <span className="sub-field">{FIELD_LABELS[f] || f}</span>
-                    <span className="sub-vals">
-                      {before !== null && <span className="val old">{fmtValue(f, before)}</span>}
-                      {before !== null && <span className="arrow">→</span>}
-                      <span className="val new">{fmtValue(f, v)}</span>
-                    </span>
-                  </div>
+                    {before !== null && <span className="val old">{fmtValue(f, before)}</span>}
+                    {before !== null && <span className="arrow">→</span>}
+                    <span className="val new">{fmtValue(f, v)}</span>
+                  </span>
                   <span className={`badge ${e.status}`}>{e.status}</span>
                 </div>
               )
