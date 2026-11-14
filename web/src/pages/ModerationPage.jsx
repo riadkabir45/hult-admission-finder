@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, Button, readStore, writeStore, seedIfEmpty, authHeaders } from '../components/ui'
+import { Card, Button, readStore, writeStore, seedIfEmpty, authHeaders, fmtValue, FIELD_LABELS } from '../components/ui'
 
 const DEMO_KEY = 'hult_demo_edits'
 
@@ -13,16 +13,59 @@ function seedDemo() {
   ])
 }
 
+function EditCard({ e, onAct }) {
+  const [[field, newVal]] = Object.entries(e.diff_json.changes)
+  const before = e.diff_json.before && field in e.diff_json.before ? e.diff_json.before[field] : null
+  const label = FIELD_LABELS[field] || field
+  const uni = e.uni_key || `uni #${e.uni_id}`
+  const isPending = e.status === 'pending'
+
+  return (
+    <Card className="edit-card">
+      <div className="edit-head">
+        <code className="uni-tag">{uni}</code>
+        <span className={`badge ${e.status}`}>{e.status}</span>
+        {e.approved_by && !isPending && <span className="meta">by user #{e.approved_by}</span>}
+        {isPending && (
+          <div className="act-row">
+            <Button onClick={() => onAct(e.edit_id, 'approve')}>Approve</Button>
+            <Button variant="danger" onClick={() => onAct(e.edit_id, 'reject')}>Reject</Button>
+          </div>
+        )}
+      </div>
+
+      <div className="diff-line">
+        <span className="diff-label">{label}</span>
+        {before !== null ? (
+          <>
+            <span className="val old">{fmtValue(field, before)}</span>
+            <span className="arrow">→</span>
+          </>
+        ) : (
+          <span className="arrow">set to</span>
+        )}
+        <span className="val new">{fmtValue(field, newVal)}</span>
+      </div>
+
+      <div className="edit-foot">
+        <a href={e.source_url} target="_blank" rel="noreferrer" className="src-link">
+          official source ↗
+        </a>
+        {e.note && <span className="note">“{e.note}”</span>}
+      </div>
+    </Card>
+  )
+}
+
 export default function ModerationPage() {
   const [status, setStatus] = useState('pending')
   const [items, setItems] = useState([])
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => { load() }, [status])
 
   async function load() {
     seedDemo()
-    // Merge API rows into the localStorage store (API is the initial source;
-    // ALL state transitions happen in localStorage to simulate statefulness w/o db)
     try {
       const r = await fetch('/api/edits?status=all', { headers: { ...authHeaders(), 'X-Role': 'admin' } })
       if (r.ok) {
@@ -35,6 +78,7 @@ export default function ModerationPage() {
     } catch { /* API down -> local only */ }
     const all = readStore(DEMO_KEY)
     setItems(status === 'all' ? all : all.filter((e) => e.status === status))
+    setLoaded(true)
   }
 
   function act(id, action) {
@@ -49,50 +93,31 @@ export default function ModerationPage() {
     load()
   }
 
-  function clearData() {
-    localStorage.removeItem(DEMO_KEY)
-    load()
-  }
-
   return (
     <div>
       <div className="page-head">
-        <h1>Moderation — university data edits</h1>
+        <h1>Moderation</h1>
         <p className="sub">
           Reporter-submitted rule changes. Approving applies the change to the live matching engine.
         </p>
       </div>
 
       <div className="filter-row">
-        <label htmlFor="status">Status filter:</label>
-        <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          {['pending', 'approved', 'rejected', 'all'].map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
+        {['pending', 'approved', 'rejected', 'all'].map((s) => (
+          <button key={s} className={`chip-filter ${status === s ? 'active' : ''}`} onClick={() => setStatus(s)}>
+            {s}
+          </button>
+        ))}
         <Button variant="ghost" onClick={load}>Refresh</Button>
       </div>
 
-      {items.length === 0 ? (
+      {!loaded ? (
+        <Card className="muted-note">Loading…</Card>
+      ) : items.length === 0 ? (
         <Card className="muted-note">No edits in this state.</Card>
-      ) : items.map((e) => (
-        <Card key={e.edit_id}>
-          <div className="who">
-            Edit #{String(e.edit_id)} — {e.uni_key || `uni #${e.uni_id}`} — {e.status}
-            {e.approved_by ? ` (approved by user #${e.approved_by})` : ''}
-          </div>
-          <div className="diff">
-            Before: <code>{e.diff_json.before ? JSON.stringify(e.diff_json.before) : '(current engine value)'}</code>
-          </div>
-          <div className="diff">After: <code>{JSON.stringify(e.diff_json.changes)}</code></div>
-          <div className="src">Source: {e.source_url || '— (no source!)'}</div>
-          {e.note ? <div className="src">Note: {e.note}</div> : null}
-          {e.status === 'pending' && (
-            <div className="act-row">
-              <Button onClick={() => act(e.edit_id, 'approve')}>Approve</Button>{' '}
-              <Button variant="danger" onClick={() => act(e.edit_id, 'reject')}>Reject</Button>
-            </div>
-          )}
-        </Card>
-      ))}
+      ) : (
+        items.map((e) => <EditCard key={e.edit_id} e={e} onAct={act} />)
+      )}
     </div>
   )
 }

@@ -147,3 +147,26 @@ export function authHeaders() {
   const a = getAuth()
   return a?.token ? { 'X-Auth-Token': a.token } : {}
 }
+
+// ── human-readable field labels & values (shared by reporter + moderation) ──
+export const FIELD_LABELS = {
+  min_total_gpa: 'Minimum total GPA',
+  min_ssc_gpa: 'Minimum SSC GPA',
+  min_hsc_gpa: 'Minimum HSC GPA',
+  allows_second_timer: 'Allows second timers',
+  second_timer_penalty: 'Second-timer penalty',
+  est_tuition_bdt: 'Yearly tuition',
+}
+export const CURRENCY = '\u09F3'
+export function fmtValue(field, v) {
+  if (field === 'allows_second_timer') return v ? 'Yes' : 'No'
+  if (field === 'est_tuition_bdt' && typeof v === 'number') return CURRENCY + v.toLocaleString('en-BD')
+  return String(v)
+}
+export function fmtChange(changes, before) {
+  return Object.entries(changes || {}).map(([f, v]) => {
+    const label = FIELD_LABELS[f] || f
+    const b = before && f in before ? fmtValue(f, before[f]) : null
+    return b !== null ? `${label}: ${b} \u2192 ${fmtValue(f, v)}` : `${label}: ${fmtValue(f, v)}`
+  }).join(' \u00B7 ')
+}

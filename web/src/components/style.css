@@ -273,6 +273,8 @@ label.field-label { display: block; color: var(--muted); font-size: 0.85rem; mar
 .brand-link { color: var(--gold); }
 
 /* ── page components (ported from static pages) ── */
+label { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 500; margin: 12px 0 5px; }
+label:first-child { margin-top: 0; }
 .page-head h1 { margin: 18px 0 4px; font-size: 1.45rem; letter-spacing: -0.01em; }
 .page-head .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; max-width: 60ch; }
 .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
@@ -371,3 +373,41 @@ code { background: var(--card-2); padding: 2px 7px; border-radius: 6px; font-siz
 
 /* stories header: name beside avatar, uni pushed to the right on the same row */
 .who .meta { margin-left: auto; text-align: right; white-space: nowrap; }
+
+/* ── moderation card redesign ── */
+.edit-card { padding: 16px 20px; }
+.edit-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.edit-head .uni-tag { font-weight: 600; color: var(--text); }
+.edit-head .meta { color: var(--muted); font-size: 0.78rem; }
+.edit-head .act-row { margin: 0 0 0 auto; display: flex; gap: 8px; }
+.diff-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; }
+.diff-label { color: var(--muted); font-size: 0.85rem; }
+.diff-line .val { font-weight: 700; font-size: 1.05rem; }
+.diff-line .val.old { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; font-weight: 500; }
+.diff-line .val.new { color: var(--gold); }
+.diff-line .arrow { color: var(--muted); }
+.edit-foot { display: flex; gap: 16px; align-items: center; font-size: 0.8rem; border-top: 1px solid var(--border); padding-top: 10px; }
+.src-link { color: var(--gold); text-decoration: none; }
+.src-link:hover { text-decoration: underline; }
+.edit-foot .note { color: var(--muted); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* chip-style status filter */
+.chip-filter {
+  background: var(--card-2); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 6px 18px; font-size: 0.8rem; font-weight: 600;
+  white-space: nowrap; flex-shrink: 0;
+}
+.chip-filter.active { background: var(--gold-soft, rgba(245,197,66,.12)); color: var(--gold); border-color: var(--gold); }
+.chip-filter:hover:not(.active) { color: var(--text); }
+
+/* ── reporter form redesign ── */
+.form-section {
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 18px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.form-section:first-child { margin-top: 0; }
+label { margin-top: 10px; }
+.submit-row { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.submit-row .ok-msg { flex: 1; }
