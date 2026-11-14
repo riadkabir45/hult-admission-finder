@@ -1,23 +1,20 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Wizard from './components/Wizard.jsx'
+import Landing from './Landing.jsx'
+import { Nav, Icon } from './components/ui'
 import Results from './Results.jsx'
 import './index.css'
 import './components/style.css'
 
 function App() {
   const [result, setResult] = useState(null)
+  const [started, setStarted] = useState(false)
   return (
     <div className="shell">
       <header className="topbar">
         <span className="logo">🎓 Admission Finder</span>
-        <nav className="mainnav">
-          <a href="/" className={result ? '' : 'active'}>Find my match</a>
-          <a href="/stories.html">Stories</a>
-          <a href="/reporter.html">Reporter</a>
-          <a href="/admin.html">Moderation</a>
-          <a href="/users.html">Administration</a>
-        </nav>
+        <Nav active={started ? '/' : null} />
         <button
           className="clear-data"
           onClick={() => { localStorage.clear(); if (result) setResult(null); window.location.reload() }}
@@ -26,8 +23,10 @@ function App() {
       </header>
       {result ? (
         <Results result={result} onRestart={() => setResult(null)} />
-      ) : (
+      ) : started ? (
         <Wizard onResult={setResult} />
+      ) : (
+        <Landing onStart={() => setStarted(true)} />
       )}
       <footer className="foot">
         Every number on this page traces to an official source. Data is verified against

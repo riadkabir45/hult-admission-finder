@@ -24,12 +24,22 @@
 </div>
 
 <script>
+    const ICONS = {
+    target: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+    book: 'M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4V4Zm16 0h-4a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20V4Z',
+    pen: 'M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2ZM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0L15 5.2l3.8 3.8 1.9-1.9Z',
+    shield: 'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 4 4 1.5V11c0 3.4-1.7 6.6-4 7.9-2.3-1.3-4-4.5-4-7.9V7.5L12 6Z',
+    users: 'M9 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm7.5 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM2 19c0-3 3.1-5 7-5s7 2 7 5v1H2v-1Zm15.5-4.5c2.5.4 4.5 1.9 4.5 4.5v1h-4.2c.1-.4.2-.9.2-1.5 0-1.6-.2-2.9-.5-4Z',
+  };
+  function icon(name) {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;opacity:.75"><path d="' + ICONS[name] + '"/></svg>';
+  }
   document.getElementById('nav').innerHTML = [['/', '\🎓 Admission Finder', 'brand'],
     
     ['/', 'Find my match'], ['/stories.html', 'Stories'],
     ['/reporter.html', 'Reporter'], ['/admin.html', 'Moderation'],
     ['/users.html', 'Administration'],
-  ].map(([h, l, c]) => `<a href="${h}" class="${[c || '', location.pathname === h ? 'active' : ''].filter(Boolean).join(' ')}">${l}</a>`).join('')
+  ].map(([h, l, c, i]) => `<a href="${h}" class="${[c || '', location.pathname === h ? 'active' : ''].filter(Boolean).join(' ')}">${c === 'brand' ? l : icon(i) + ' ' + l}</a>`).join('')
     + '<span class="clear" onclick="clearData()">Clear data</span>';
 
   const USERS_KEY = 'hult_demo_users';

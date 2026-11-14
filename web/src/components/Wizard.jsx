@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getFormConfig, submitMatch } from './api'
+import { Card, Button, LoadingCard, ErrorCard } from './ui'
 
 export default function Wizard({ onResult }) {
   const [config, setConfig] = useState(null)
@@ -77,20 +78,12 @@ export default function Wizard({ onResult }) {
       {error && <p className="mt-4 rounded-lg bg-rose-500/10 px-4 py-2 text-rose-300">{error}</p>}
 
       <div className="mt-8 flex justify-between">
-        <button
-          onClick={() => setStep(Math.max(0, step - 1))}
-          disabled={step === 0}
-          className="rounded-xl px-5 py-2.5 text-ink-300 transition hover:text-white disabled:opacity-30"
-        >
+        <Button variant="ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
           Back
-        </button>
-        <button
-          onClick={handleNext}
-          disabled={!canAdvance || loading}
-          className="rounded-xl bg-gold-400 px-6 py-2.5 font-semibold text-navy-950 shadow-lg shadow-gold-500/20 transition hover:bg-gold-500 disabled:opacity-40"
-        >
+        </Button>
+        <Button onClick={handleNext} disabled={!canAdvance || loading}>
           {loading ? 'Checking…' : isLast ? 'Find my matches' : 'Continue'}
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -208,9 +201,4 @@ function FieldRequirement({ field, answers }) {
   return <p className="hint-warn">Required: {what} to continue.</p>
 }
 
-function LoadingCard() {
-  return <div className="animate-pulse text-ink-500">Loading form...</div>
-}
-function ErrorCard({ message }) {
-  return <div className="rounded-xl bg-rose-500/10 px-6 py-4 text-rose-300">{message}</div>
-}
+
