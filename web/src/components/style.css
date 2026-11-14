@@ -446,4 +446,18 @@ label { margin-top: 10px; }
   .user-chip { font-size: 0 !important; gap: 6px; padding: 4px 6px; }
   .user-chip .icon-btn { font-size: 0.8rem; }
   .topbar .clear-data { padding: 8px; }
+  /* moderation: let the filter chips wrap; action buttons drop to their own line */
+  .filter-row { flex-wrap: wrap; }
+  .filter-row .btn.ghost { margin-left: 0; }
+  .edit-head { flex-wrap: wrap; row-gap: 8px; }
+  .edit-head .act-row { margin-left: 0; width: 100%; }
+  .edit-foot { flex-wrap: wrap; row-gap: 6px; }
+  .edit-foot .note { white-space: normal; }
+  /* users: rows wrap instead of pushing select/ban off-screen */
+  .row { flex-wrap: wrap; row-gap: 8px; }
+  .row .name, .row .email { overflow: hidden; text-overflow: ellipsis; }
+  .row select { flex-shrink: 1; min-width: 0; }
+  /* reporter: submissions line can wrap if too long */
+  .sub-line { white-space: normal; flex-wrap: wrap; }
+  .sub-row { flex-wrap: wrap; row-gap: 6px; }
 }
