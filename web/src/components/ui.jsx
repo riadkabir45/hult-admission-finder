@@ -86,7 +86,7 @@ export function PageFrame({ active, children, onClear }) {
           <Icon name="trash" size={14} /> Clear data
         </button>
       </header>
-      {children}
+      <div className="page-anim" key={active}>{children}</div>
       <footer className="foot">
         Every number on this page traces to an official source. Data is verified against
         admission circulars — check the stamp on each card.

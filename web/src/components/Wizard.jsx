@@ -63,7 +63,7 @@ export default function Wizard({ onResult }) {
       <h2 className="mb-2 text-3xl font-bold text-white">{current.title}</h2>
       <p className="mb-8 text-ink-300">{current.prompt}</p>
 
-      <div className="space-y-8">
+      <div className="space-y-8 step-anim" key={step}>
         {current.fields.map((f) => (
           <div key={f.field_id}>
             <Field field={f} answers={answers} setAnswers={setAnswers} />

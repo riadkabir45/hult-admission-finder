@@ -58,6 +58,7 @@ body {
   cursor: pointer;
 }
 .btn:hover { filter: brightness(1.06); }
+.btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
 .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
 
@@ -180,10 +181,25 @@ label.field-label { display: block; color: var(--muted); font-size: 0.85rem; mar
 }
 .cards-multi button.selected .mark { color: var(--gold); }
 
-/* test-UI stability: no animation, no layout shift */
+/* ── motion system (0.5s) ──
+   Transitions ONLY on opacity/transform/color/shadow — never on layout
+   properties (height/width/margin/position), so page structure never shifts. */
 *, *::before, *::after {
-  transition: none !important;
-  animation: none !important;
+  transition-property: opacity, transform, color, background-color, border-color, box-shadow, filter;
+  transition-duration: 0.5s;
+  transition-timing-function: ease;
+}
+
+/* page swap: fade + rise */
+.page-anim { animation: page-in 0.5s ease both; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .page-anim, .step-anim { animation: none !important; }
 }
 .hint-slot {
   height: 36px;           /* FIXED: hint appear/disappear never shifts layout */
@@ -306,3 +322,11 @@ input::placeholder { color: #5a6b8f; }
 input:focus, select:focus { outline: none; border-color: var(--gold); }
 code { background: var(--card-2); padding: 2px 7px; border-radius: 6px; font-size: 0.8rem; }
 @media (max-width: 560px) { .two { flex-direction: column; gap: 0; } }
+
+.step-anim { animation: step-in 0.5s ease both; }
+@keyframes step-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+/* progress bar fills smoothly */
+.mb-8.flex.gap-2 > div { transition: width 0.5s ease, background-color 0.5s ease; }
