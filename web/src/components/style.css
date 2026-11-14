@@ -427,3 +427,23 @@ label { margin-top: 10px; }
 .sub-line .val.old { color: var(--muted); text-decoration: line-through; font-weight: 400; font-size: 0.8rem; }
 .sub-line .arrow { color: var(--muted); font-size: 0.75rem; }
 .sub-row .badge { margin-left: auto; flex-shrink: 0; font-size: 0.65rem; padding: 2px 9px; }
+
+/* ── mobile: compact topbar (no overflow) ── */
+@media (max-width: 700px) {
+  .topbar { flex-wrap: nowrap; gap: 6px; padding: 6px; }
+  /* brand: icon only — the full name returns on wider screens */
+  .brand-link { font-size: 0 !important; gap: 4px; }
+  .brand-link::after { content: ""; }
+  .brand-link svg { display: block; }
+  /* nav: tighter icons, allow horizontal scroll as last resort */
+  .mainnav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .mainnav::-webkit-scrollbar { display: none; }
+  .mainnav a { padding: 8px 9px; }
+  /* login: icon only on small screens */
+  .login-link { font-size: 0 !important; padding: 8px; }
+  .login-link svg { display: block; }
+  /* user chip: role badge only, drop the username */
+  .user-chip { font-size: 0 !important; gap: 6px; padding: 4px 6px; }
+  .user-chip .icon-btn { font-size: 0.8rem; }
+  .topbar .clear-data { padding: 8px; }
+}
