@@ -70,10 +70,9 @@ export default function StoriesPage() {
         <Card key={i}>
           <div className="who">
             <div className="avatar">{initials(s.name)}</div>
-            <div>
-              <div className="name">{s.name}</div>
-              <div className="meta">{s.uni}</div>
-            </div>
+            <div className="name">{s.name}</div>
+            <div className="grow" />
+            <div className="meta">{s.uni}</div>
           </div>
           <p className="quote">“{s.quote}”</p>
           <div className="tags">

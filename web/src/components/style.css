@@ -293,7 +293,10 @@ label.field-label { display: block; color: var(--muted); font-size: 0.85rem; mar
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; color: var(--gold); font-size: 0.85rem;
 }
-.who { color: var(--muted); font-size: 0.8rem; margin-bottom: 8px; }
+.who {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px; font-size: 0.8rem;
+}
 .diff { font-size: 0.88rem; margin: 4px 0; }
 .src { font-size: 0.8rem; margin-top: 6px; word-break: break-all; }
 .act-row { margin-top: 10px; display: flex; gap: 8px; }
@@ -365,3 +368,6 @@ code { background: var(--card-2); padding: 2px 7px; border-radius: 6px; font-siz
 .auth-tabs .tab.active { background: var(--card, #141d33); color: var(--text, #e5ecff); }
 .auth-btn { width: 100%; margin-top: 10px; }
 .auth-wrap code { font-size: 0.75rem; }
+
+/* stories header: name beside avatar, uni pushed to the right on the same row */
+.who .meta { margin-left: auto; text-align: right; white-space: nowrap; }
