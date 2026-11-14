@@ -1,19 +1,35 @@
-"""Stub auth for the demo: role comes from an X-Role header.
+"""Auth dependency: real token auth when logged in, X-Role stub fallback for the demo.
 
-Real auth (sessions/JWT) is post-Hult roadmap; this exists so the moderation
-endpoints have an enforcement point and the demo can exercise RBAC.
-Seeded users: admin@demo / reporter@demo (see app/seed/seed.py USERS).
+Tokens are issued by /api/auth/login (see auth_routes.py) and map to real user
+roles; banned users fail immediately. Without a token the X-Role header stub
+still works so the demo/exercises never hard-block.
 """
 from fastapi import Header, HTTPException, Depends
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import User
+from app.api.auth_routes import user_from_token
+
+VALID_ROLES = ("customer", "reporter", "moderator", "admin")
 
 
-def current_role(x_role: str | None = Header(default=None)) -> str:
-    if x_role not in ("customer", "reporter", "moderator", "admin"):
-        raise HTTPException(status_code=401, detail="Provide X-Role: customer|reporter|moderator|admin (demo stub auth)")
+def current_role(
+    x_auth_token: str | None = Header(default=None),
+    x_role: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+) -> str:
+    # 1) real token wins
+    if x_auth_token:
+        u = user_from_token(x_auth_token, db)
+        if not u:
+            raise HTTPException(status_code=401, detail="Invalid or expired session — please log in again")
+        if not u.is_active:
+            raise HTTPException(status_code=403, detail="This account is banned")
+        return u.role
+    # 2) demo stub fallback
+    if x_role not in VALID_ROLES:
+        raise HTTPException(status_code=401, detail="Not logged in (demo stub: provide X-Role header)")
     return x_role
 
 

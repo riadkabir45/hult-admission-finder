@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, Button, readStore, writeStore, seedIfEmpty } from '../components/ui'
+import { Card, Button, readStore, writeStore, seedIfEmpty, authHeaders } from '../components/ui'
 
 const DEMO_KEY = 'hult_demo_edits'
 
@@ -24,7 +24,7 @@ export default function ModerationPage() {
     // Merge API rows into the localStorage store (API is the initial source;
     // ALL state transitions happen in localStorage to simulate statefulness w/o db)
     try {
-      const r = await fetch('/api/edits?status=all', { headers: { 'X-Role': 'admin' } })
+      const r = await fetch('/api/edits?status=all', { headers: { ...authHeaders(), 'X-Role': 'admin' } })
       if (r.ok) {
         const remote = await r.json()
         const store = readStore(DEMO_KEY)

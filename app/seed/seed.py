@@ -4,6 +4,7 @@ import os
 from datetime import date
 
 from app.db import SessionLocal, engine
+from app.api.auth_routes import hash_password
 from app.models import (
     Base, CutMarkHistory, FormField, FormOption, FormStep, MentorStory, User,
     Scholarship, UniSubjectRequirement, University,
@@ -110,7 +111,7 @@ def seed_users(session):
     for username, email, role in DEMO_USERS:
         if not session.query(User).filter_by(username=username).first():
             session.add(User(username=username, email=email,
-                             password_hash="!", role=role, is_active=1))
+                             password_hash=hash_password("demo123"), role=role, is_active=1))
     session.commit()
 
 

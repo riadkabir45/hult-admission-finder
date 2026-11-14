@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, Button, LoadingCard, ErrorCard, readStore, writeStore, seedIfEmpty } from '../components/ui'
+import { Card, Button, readStore, writeStore, seedIfEmpty, authHeaders, getAuth } from '../components/ui'
 
 const FIELDS = {
   min_total_gpa: 'Minimum total GPA',
@@ -57,6 +57,14 @@ export default function ReporterPage() {
     }
     const store = readStore('hult_demo_edits')
     writeStore('hult_demo_edits', [edit, ...store])
+    // when logged in, also push to the real moderation API
+    if (getAuth()?.token) {
+      fetch('/api/edits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ uni_key: uni, changes: { [field]: val }, source_url: source.trim(), note: note.trim() || null }),
+      }).catch(() => {})
+    }
     setMine(readStore('hult_demo_edits').slice(0, 8))
     setNewVal(''); setNote(''); setSource('')
     setOk('✓ Submitted — a moderator will review it.')

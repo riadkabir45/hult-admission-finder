@@ -8,6 +8,7 @@ import StoriesPage from './pages/StoriesPage.jsx'
 import ReporterPage from './pages/ReporterPage.jsx'
 import ModerationPage from './pages/ModerationPage.jsx'
 import UsersPage from './pages/UsersPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 import './index.css'
 import './components/style.css'
 
@@ -28,6 +29,7 @@ const ROUTES = {
   '/reporter': { active: '/reporter', render: () => <ReporterPage /> },
   '/admin': { active: '/admin', render: () => <ModerationPage /> },
   '/users': { active: '/users', render: () => <UsersPage /> },
+  '/login': { active: null, render: () => <LoginPage /> },
 }
 
 function App() {

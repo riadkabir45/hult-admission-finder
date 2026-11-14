@@ -1,4 +1,5 @@
 // Shared UI kit — every page composes these. PageFrame is the one true page shell.
+import { useState } from 'react'
 export function Card({ children, className = '' }) {
   return <div className={`card ${className}`}>{children}</div>
 }
@@ -32,6 +33,8 @@ export const ICONS = {
   shield: 'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 4 4 1.5V11c0 3.4-1.7 6.6-4 7.9-2.3-1.3-4-4.5-4-7.9V7.5L12 6Z',
   users: 'M9 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm7.5 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM2 19c0-3 3.1-5 7-5s7 2 7 5v1H2v-1Zm15.5-4.5c2.5.4 4.5 1.9 4.5 4.5v1h-4.2c.1-.4.2-.9.2-1.5 0-1.6-.2-2.9-.5-4Z',
   trash: 'M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9Zm4 3v7h2v-7h-2Zm4 0v7h2v-7h-2Z',
+  person: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm-8 16c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5v1H4v-1Z',
+  logout: 'M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8V3Zm-.6 5.6L8 10H2v4h6l1.4 1.4L11 12l-1.6-1.4Z',
 }
 
 export function Icon({ name, size = 17 }) {
@@ -71,6 +74,14 @@ export function Nav({ active }) {
 
 // ── the centralized page frame every page renders inside ──
 export function PageFrame({ active, children, onClear }) {
+  const [user, setUser] = useState(getAuth()?.user || null)
+
+  function logout() {
+    setAuth(null)
+    setUser(null)
+    window.location.href = '/'
+  }
+
   return (
     <div className="shell">
       <header className="topbar">
@@ -78,12 +89,26 @@ export function PageFrame({ active, children, onClear }) {
           <Icon name="target" size={18} /> Admission Finder
         </a>
         <Nav active={active} />
+        {user ? (
+          <span className="user-chip" title={`Logged in as ${user.username} (${user.role})`}>
+            <span className={`badge b-${user.role}`}>{user.role}</span>
+            {user.username}
+            <button className="icon-btn" onClick={logout} title="Log out" aria-label="Log out">
+              <Icon name="logout" size={14} />
+            </button>
+          </span>
+        ) : (
+          <a className="login-link" href="/login" title="Log in or register">
+            <Icon name="person" size={15} /> Log in
+          </a>
+        )}
         <button
           className="clear-data"
           onClick={onClear}
           title="Debug: wipe localStorage and restart the demo"
+          aria-label="Clear demo data"
         >
-          <Icon name="trash" size={14} /> Clear data
+          <Icon name="trash" size={15} />
         </button>
       </header>
       <div className="page-anim" key={active}>{children}</div>
@@ -107,4 +132,18 @@ export function seedIfEmpty(key, rows) {
 }
 export function clearDemoStores() {
   ;['hult_demo_edits', 'hult_demo_users', 'hult_demo_stories', 'hult_demo_unis'].forEach((k) => localStorage.removeItem(k))
+}
+
+// ── auth state (localStorage; real tokens from /api/auth) ──
+export const AUTH_KEY = 'hult_auth'
+export function getAuth() {
+  try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null') } catch { return null }
+}
+export function setAuth(auth) {
+  if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth))
+  else localStorage.removeItem(AUTH_KEY)
+}
+export function authHeaders() {
+  const a = getAuth()
+  return a?.token ? { 'X-Auth-Token': a.token } : {}
 }

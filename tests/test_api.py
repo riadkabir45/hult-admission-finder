@@ -157,6 +157,46 @@ def test_user_administration():
                        json={"role": "customer"}).status_code == 400
 
 
+def test_auth_register_login_token():
+    # register a reporter
+    r = client.post("/api/auth/register", json={
+        "username": "newrep", "email": "newrep@x.bd", "password": "secret1", "role": "reporter"})
+    assert r.status_code == 201
+    tok = r.json()["token"]
+    # token grants reporter powers on the edits API (no X-Role header needed)
+    r = client.post("/api/edits", headers={"X-Auth-Token": tok},
+                    json={"uni_key": _first_uni_key(), "changes": {"est_tuition_bdt": 111},
+                          "source_url": "https://example.edu/f"})
+    assert r.status_code == 201
+    # token cannot approve (reporter)
+    edit_id = r.json()["edit_id"]
+    r = client.post(f"/api/edits/{edit_id}/approve", headers={"X-Auth-Token": tok})
+    assert r.status_code == 403
+    # moderator/admin roles are NOT self-assignable
+    r = client.post("/api/auth/register", json={
+        "username": "evil", "email": "evil@x.bd", "password": "secret1", "role": "admin"})
+    assert r.status_code == 422
+    # login works, bad password doesn't
+    r = client.post("/api/auth/login", json={"username": "newrep", "password": "secret1"})
+    assert r.status_code == 200 and r.json()["user"]["role"] == "reporter"
+    r = client.post("/api/auth/login", json={"username": "newrep", "password": "wrong"})
+    assert r.status_code == 401
+    # me endpoint
+    r = client.get(f"/api/auth/me?token={tok}")
+    assert r.json()["user"]["username"] == "newrep"
+    # invalid token -> 401
+    r = client.get("/api/users", headers={"X-Auth-Token": "tok-fake"})
+    assert r.status_code == 401
+    # banned user's token stops working
+    users = client.get("/api/users", headers={"X-Role": "admin"}).json()
+    victim = next(u for u in users if u["username"] == "newrep")
+    client.post(f"/api/users/{victim['user_id']}/ban", headers={"X-Role": "admin"})
+    r = client.post("/api/edits", headers={"X-Auth-Token": tok},
+                    json={"uni_key": _first_uni_key(), "changes": {"est_tuition_bdt": 222},
+                          "source_url": "https://example.edu/f2"})
+    assert r.status_code == 403 and "banned" in r.json()["detail"].lower()
+
+
 def test_unknown_uni_404():
     r = client.post("/api/edits", headers={"X-Role": "reporter"},
                     json={"uni_key": "nope", "changes": {"min_total_gpa": 8},

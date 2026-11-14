@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, Button, readStore, writeStore, seedIfEmpty } from '../components/ui'
+import { Card, Button, readStore, writeStore, seedIfEmpty, authHeaders } from '../components/ui'
 
 const USERS_KEY = 'hult_demo_users'
 const ROLES = ['customer', 'reporter', 'moderator', 'admin']
@@ -24,7 +24,7 @@ export default function UsersPage() {
   async function load() {
     let list = null
     try {
-      const r = await fetch('/api/users', { headers: { 'X-Role': 'admin' } })
+      const r = await fetch('/api/users', { headers: { ...authHeaders(), 'X-Role': 'admin' } })
       if (r.ok) {
         const remote = await r.json()
         if (remote.length) {
