@@ -411,3 +411,19 @@ code { background: var(--card-2); padding: 2px 7px; border-radius: 6px; font-siz
 label { margin-top: 10px; }
 .submit-row { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
 .submit-row .ok-msg { flex: 1; }
+
+/* ── reporter: recent submissions list ── */
+.sub-list { display: flex; flex-direction: column; }
+.sub-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 2px; border-bottom: 1px solid var(--border);
+}
+.sub-row:last-of-type { border-bottom: none; }
+.sub-uni { flex-shrink: 0; min-width: 86px; text-align: center; color: var(--text); }
+.sub-change { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sub-field { font-size: 0.82rem; color: var(--muted); }
+.sub-vals { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.sub-vals .val.new { color: var(--gold); font-weight: 700; }
+.sub-vals .val.old { color: var(--muted); text-decoration: line-through; font-weight: 400; font-size: 0.85rem; }
+.sub-vals .arrow { color: var(--muted); font-size: 0.8rem; }
+.sub-row .badge { margin-left: auto; flex-shrink: 0; }

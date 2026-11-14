@@ -111,23 +111,29 @@ export default function ReporterPage() {
       <Card>
         <p className="form-section">My recent submissions</p>
         {mine.length === 0 ? (
-          <p className="muted-note">No submissions yet.</p>
+          <p className="muted-note">No submissions yet — your corrections will appear here with their review status.</p>
         ) : (
-          <table>
-            <thead><tr><th>University</th><th>Change</th><th>Status</th></tr></thead>
-            <tbody>
-              {mine.map((e) => {
-                const [f, v] = Object.entries(e.diff_json.changes)[0]
-                return (
-                  <tr key={e.edit_id}>
-                    <td><code>{e.uni_key}</code></td>
-                    <td>{FIELD_LABELS[f] || f} → <strong>{fmtValue(f, v)}</strong></td>
-                    <td><span className={`badge ${e.status}`}>{e.status}</span></td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="sub-list">
+            {mine.slice(0, 6).map((e) => {
+              const [f, v] = Object.entries(e.diff_json.changes)[0]
+              const before = e.diff_json.before && f in e.diff_json.before ? e.diff_json.before[f] : null
+              return (
+                <div key={e.edit_id} className="sub-row">
+                  <code className="sub-uni">{e.uni_key}</code>
+                  <div className="sub-change">
+                    <span className="sub-field">{FIELD_LABELS[f] || f}</span>
+                    <span className="sub-vals">
+                      {before !== null && <span className="val old">{fmtValue(f, before)}</span>}
+                      {before !== null && <span className="arrow">→</span>}
+                      <span className="val new">{fmtValue(f, v)}</span>
+                    </span>
+                  </div>
+                  <span className={`badge ${e.status}`}>{e.status}</span>
+                </div>
+              )
+            })}
+            {mine.length > 6 && <p className="hint">+{mine.length - 6} older submissions</p>}
+          </div>
         )}
       </Card>
     </div>
