@@ -12,8 +12,12 @@ export default function LoginPage() {
   async function submit(e) {
     e.preventDefault()
     setError('')
+    const params = new URLSearchParams(window.location.search)
+    const resultId = params.get('result_id') || undefined
     const url = mode === 'login' ? '/api/auth/login' : '/api/auth/register'
-    const body = mode === 'login' ? { username, password } : { username, email, password, role }
+    const body = mode === 'login'
+      ? { username, password, result_id: resultId }
+      : { username, email, password, role, result_id: resultId }
     try {
       const r = await fetch(url, {
         method: 'POST',
@@ -23,7 +27,7 @@ export default function LoginPage() {
       const data = await r.json()
       if (!r.ok) { setError(data.detail || 'Something went wrong'); return }
       setAuth(data)
-      window.location.href = '/'
+      window.location.href = resultId ? `/results/${resultId}` : '/'
     } catch (err) {
       setError('Could not reach the server.')
     }

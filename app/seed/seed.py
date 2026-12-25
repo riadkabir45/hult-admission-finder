@@ -1,13 +1,19 @@
-"""Idempotent seed loader: app/seed/seed_data.json -> SQLite."""
+"""Idempotent seed loader: app/seed/seed_data.json -> SQLite.
+
+Run:
+  python -m app.seed.seed          # idempotent seed (keeps existing rows)
+  python -m app.seed.seed --reset  # wipe database and re-seed fresh sample data + users
+"""
+import argparse
 import json
 import os
-from datetime import date
+from datetime import date, datetime, timezone
 
 from app.db import SessionLocal, engine
 from app.api.auth_routes import hash_password
 from app.models import (
     Base, CutMarkHistory, FormField, FormOption, FormStep, MentorStory, User,
-    Scholarship, UniSubjectRequirement, University,
+    Scholarship, UniSubjectRequirement, University, UniversityEdit,
 )
 
 SEED_PATH = os.path.join(os.path.dirname(__file__), "seed_data.json")
@@ -99,19 +105,51 @@ DEFAULT_FORM_STEPS = [
 
 
 DEMO_USERS = [
-    ("admin", "admin@demo.bd", "admin"),
-    ("moderator_nusrat", "nusrat@demo.bd", "moderator"),
-    ("reporter_tanvir", "tanvir@demo.bd", "reporter"),
-    ("reporter_rakib", "rakib@demo.bd", "reporter"),
-    ("student_rifat", "rifat@demo.bd", "customer"),
-    ("spammer_khalek", "khalek@demo.bd", "customer"),
+    ("admin", "admin@demo.bd", "admin", 1),
+    ("moderator_nusrat", "nusrat@demo.bd", "moderator", 1),
+    ("reporter_tanvir", "tanvir@demo.bd", "reporter", 1),
+    ("reporter_rakib", "rakib@demo.bd", "reporter", 1),
+    ("student_rifat", "rifat@demo.bd", "customer", 1),
+    ("spammer_khalek", "khalek@demo.bd", "customer", 0),
 ]
 
 def seed_users(session):
-    for username, email, role in DEMO_USERS:
+    for username, email, role, active in DEMO_USERS:
         if not session.query(User).filter_by(username=username).first():
             session.add(User(username=username, email=email,
-                             password_hash=hash_password("demo123"), role=role, is_active=1))
+                             password_hash=hash_password("demo123"), role=role, is_active=active))
+    session.commit()
+
+
+def seed_edits(session):
+    if session.query(UniversityEdit).count() > 0:
+        return
+    rep = session.query(User).filter_by(username="reporter_tanvir").first()
+    adm = session.query(User).filter_by(username="admin").first()
+    if not rep or not adm:
+        return
+    samples = [
+        ("buet", {"min_total_gpa": 10.0}, {"min_total_gpa": 10.5}, "https://buet.ac.bd/admission", "2026 circular update", "pending", None),
+        ("nsu", {"est_tuition_bdt": 480000}, {"est_tuition_bdt": 520000}, "https://nsu.ac.bd/fees", "tuition revision", "pending", None),
+        ("brac", {"allows_second_timer": 1}, {"allows_second_timer": 0}, "https://brac.edu/admission-rules", "second timers no longer allowed", "pending", None),
+        ("ruet", {"second_timer_penalty": 4}, {"second_timer_penalty": 3}, "https://ruet.ac.bd/admission", None, "approved", adm.user_id),
+        ("dmc", {"min_total_gpa": 9.0}, {"min_total_gpa": 5.0}, "https://dmc.edu/admission", "rejected: source not official", "rejected", adm.user_id),
+    ]
+    now = datetime.now(timezone.utc)
+    for key, before, changes, src, note, status, approved_by in samples:
+        uni = session.query(University).filter_by(key=key).first()
+        if not uni:
+            continue
+        session.add(UniversityEdit(
+            uni_id=uni.id,
+            editor_user_id=rep.user_id,
+            diff_json=json.dumps({"before": before, "changes": changes}),
+            source_url=src,
+            note=note,
+            status=status,
+            approved_by=approved_by,
+            created_at=now,
+        ))
     session.commit()
 
 
@@ -124,6 +162,8 @@ def load(reset: bool = False):
         db_path = engine_url.split("sqlite:///")[-1]
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
 
+    if reset:
+        Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
 
     with SessionLocal() as db:
@@ -217,10 +257,15 @@ def load(reset: bool = False):
         db.commit()
 
         seed_users(db)
+        seed_edits(db)
 
-    print("Seed complete.")
+    print("Seed complete." + (" (database wiped & re-seeded)" if reset else ""))
     return data
 
 
 if __name__ == "__main__":
-    load()
+    parser = argparse.ArgumentParser(description="Seed the Admission Finder SQLite database.")
+    parser.add_argument("--reset", "--wipe", action="store_true",
+                        help="Wipe all tables and re-seed fresh sample data and users.")
+    args = parser.parse_args()
+    load(reset=args.reset)

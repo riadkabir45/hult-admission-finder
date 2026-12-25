@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getStories } from './components/api'
+import { getAuth, setAuth } from './components/ui'
 
 const fmt = (n) => (n == null ? '—' : `৳${Number(n).toLocaleString('en-BD')}`)
 
@@ -22,9 +23,28 @@ export default function Results({ result, onRestart }) {
   const { student_summary: s, matched_universities: unis } = result
   const eligible = unis.filter((u) => u.eligibility === 'eligible')
   const zero = eligible.length === 0
+  const [auth, setAuthState] = useState(() => getAuth())
+  const [copied, setCopied] = useState(false)
+  const [dismissSave, setDismissSave] = useState(false)
+
+  function copyLink() {
+    if (!result.result_id) return
+    const url = `${window.location.origin}/results/${result.result_id}`
+    navigator.clipboard?.writeText(url).catch(() => {})
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2500)
+  }
 
   return (
     <div>
+      {!auth?.token && !dismissSave && result.result_id && (
+        <SaveResultsPrompt
+          resultId={result.result_id}
+          onSaved={(data) => { setAuth(data); setAuthState(data) }}
+          onDismiss={() => setDismissSave(true)}
+        />
+      )}
+
       <div className="summary-row">
         <div className="card">
           <div className="prompt">Your total GPA</div>
@@ -91,7 +111,101 @@ export default function Results({ result, onRestart }) {
 
       {unis.map((u) => <UniCard key={u.id} uni={u} />)}
 
-      <button className="btn ghost" onClick={onRestart} style={{ marginTop: 8 }}>← Start over</button>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
+        <button className="btn ghost" onClick={onRestart}>← Start over</button>
+        {result.result_id && (
+          <button className="btn ghost" onClick={copyLink}>
+            {copied ? '✓ Shareable link copied' : 'Copy shareable link'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SaveResultsPrompt({ resultId, onSaved, onDismiss }) {
+  const [mode, setMode] = useState('register')
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e) {
+    e.preventDefault()
+    setError('')
+    setBusy(true)
+    const url = mode === 'login' ? '/api/auth/login' : '/api/auth/register'
+    const body = mode === 'login'
+      ? { username, password, result_id: resultId }
+      : { username, email, password, role: 'customer', result_id: resultId }
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const data = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        setError(data.detail || 'Could not save results')
+        setBusy(false)
+        return
+      }
+      onSaved(data)
+    } catch {
+      setError('Could not reach the server.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card" style={{ border: '1px solid #6b5518', marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+        <div>
+          <h2 style={{ margin: 0 }}>Save your form & matches</h2>
+          <p className="prompt" style={{ marginTop: 4 }}>
+            Create a free account or log in to link this form and your matched universities/scholarships to your profile.
+          </p>
+        </div>
+        <button className="btn ghost" onClick={onDismiss} aria-label="Dismiss">Skip</button>
+      </div>
+
+      <div className="auth-tabs" style={{ marginTop: 12 }}>
+        <button type="button" className={`tab ${mode === 'register' ? 'active' : ''}`}
+                onClick={() => { setMode('register'); setError('') }}>
+          Register
+        </button>
+        <button type="button" className={`tab ${mode === 'login' ? 'active' : ''}`}
+                onClick={() => { setMode('login'); setError('') }}>
+          Log in
+        </button>
+      </div>
+
+      <form onSubmit={submit} style={{ marginTop: 8 }}>
+        <div className="two">
+          <div>
+            <label htmlFor="save-user">Username</label>
+            <input id="save-user" value={username} onChange={(e) => setUsername(e.target.value)} required />
+          </div>
+          {mode === 'register' && (
+            <div>
+              <label htmlFor="save-email">Email</label>
+              <input id="save-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
+          )}
+          <div>
+            <label htmlFor="save-pass">Password</label>
+            <input id="save-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+                   required minLength={mode === 'register' ? 6 : 1} />
+          </div>
+        </div>
+        {error && <div className="err">{error}</div>}
+        <div style={{ marginTop: 10 }}>
+          <button className="btn" type="submit" disabled={busy}>
+            {busy ? 'Saving…' : mode === 'register' ? 'Create account & save results' : 'Log in & save results'}
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

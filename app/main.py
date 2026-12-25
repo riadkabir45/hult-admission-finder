@@ -40,10 +40,6 @@ if os.path.isdir(_DIST):
             return FileResponse(candidate)
         return FileResponse(os.path.join(_DIST, "index.html"))  # SPA fallback
 else:
-    @app.get("/health")
-    def health():
-        return {"status": "ok"}
-
     @app.get("/")
     def root():
         return {"status": "ok", "hint": "build web/ and restart to serve the UI here"}

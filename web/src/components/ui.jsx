@@ -1,5 +1,5 @@
 // Shared UI kit — every page composes these. PageFrame is the one true page shell.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 export function Card({ children, className = '' }) {
   return <div className={`card ${className}`}>{children}</div>
 }
@@ -45,19 +45,24 @@ export function Icon({ name, size = 17 }) {
   )
 }
 
-// ── page registry: one entry per page ──
+// ── page registry: one entry per page, gated by role ──
 export const NAV_ITEMS = [
-  { path: '/', label: 'Find my match', icon: 'target' },
-  { path: '/stories', label: 'Mentor stories', icon: 'book' },
-  { path: '/reporter', label: 'Submit a data change', icon: 'pen' },
-  { path: '/admin', label: 'Edit moderation', icon: 'shield' },
-  { path: '/users', label: 'User administration', icon: 'users' },
+  { path: '/', label: 'Find my match', icon: 'target', roles: null },
+  { path: '/stories', label: 'Mentor stories', icon: 'book', roles: null },
+  { path: '/reporter', label: 'Submit a data change', icon: 'pen', roles: ['reporter', 'moderator', 'admin'] },
+  { path: '/admin', label: 'Edit moderation', icon: 'shield', roles: ['moderator', 'admin'] },
+  { path: '/users', label: 'User administration', icon: 'users', roles: ['admin'] },
 ]
 
-export function Nav({ active }) {
+export function canAccess(roles, userRole) {
+  return !roles || (!!userRole && roles.includes(userRole))
+}
+
+export function Nav({ active, role }) {
+  const visible = NAV_ITEMS.filter((it) => canAccess(it.roles, role))
   return (
     <nav className="mainnav">
-      {NAV_ITEMS.map((it) => (
+      {visible.map((it) => (
         <a
           key={it.path}
           href={it.path}
@@ -76,7 +81,20 @@ export function Nav({ active }) {
 export function PageFrame({ active, children, onClear }) {
   const [user, setUser] = useState(getAuth()?.user || null)
 
-  function logout() {
+  useEffect(() => {
+    const sync = () => setUser(getAuth()?.user || null)
+    window.addEventListener('hult-auth-change', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('hult-auth-change', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  async function logout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() })
+    } catch { /* ignore */ }
     setAuth(null)
     setUser(null)
     window.location.href = '/'
@@ -88,7 +106,7 @@ export function PageFrame({ active, children, onClear }) {
         <a className="logo brand-link" href="/" aria-label="Admission Finder home">
           <Icon name="target" size={18} /> Admission Finder
         </a>
-        <Nav active={active} />
+        <Nav active={active} role={user?.role || null} />
         {user ? (
           <span className="user-chip" title={`Logged in as ${user.username} (${user.role})`}>
             <span className={`badge b-${user.role}`}>{user.role}</span>
@@ -120,21 +138,7 @@ export function PageFrame({ active, children, onClear }) {
   )
 }
 
-// ── shared demo-state helpers (localStorage statefulness for the demo) ──
-export function readStore(key, fallback = '[]') {
-  try { return JSON.parse(localStorage.getItem(key) || fallback) } catch { return [] }
-}
-export function writeStore(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
-}
-export function seedIfEmpty(key, rows) {
-  if (!localStorage.getItem(key)) writeStore(key, rows)
-}
-export function clearDemoStores() {
-  ;['hult_demo_edits', 'hult_demo_users', 'hult_demo_stories', 'hult_demo_unis'].forEach((k) => localStorage.removeItem(k))
-}
-
-// ── auth state (localStorage; real tokens from /api/auth) ──
+// ── auth state (localStorage token; sessions persisted in SQL auth_sessions) ──
 export const AUTH_KEY = 'hult_auth'
 export function getAuth() {
   try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null') } catch { return null }
@@ -142,6 +146,7 @@ export function getAuth() {
 export function setAuth(auth) {
   if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth))
   else localStorage.removeItem(AUTH_KEY)
+  window.dispatchEvent(new Event('hult-auth-change'))
 }
 export function authHeaders() {
   const a = getAuth()

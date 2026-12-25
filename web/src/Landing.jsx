@@ -1,6 +1,15 @@
-import { Icon } from './components/ui'
+import { useEffect, useState } from 'react'
+import { Icon, getAuth } from './components/ui'
+import { getMyResults } from './components/api'
 
 export default function Landing({ onStart }) {
+  const [saved, setSaved] = useState([])
+
+  useEffect(() => {
+    if (getAuth()?.token) {
+      getMyResults().then(setSaved).catch(() => {})
+    }
+  }, [])
   return (
     <div className="landing">
       <section className="hero card">
@@ -17,9 +26,26 @@ export default function Landing({ onStart }) {
           Check my eligibility — 2 minutes
         </button>
         <div className="hero-links">
-          <a href="/stories.html"><Icon name="book" /> Seniors' stories</a>
+          <a href="/stories"><Icon name="book" /> Seniors' stories</a>
         </div>
       </section>
+
+      {saved.length > 0 && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <p className="form-section">Your saved searches</p>
+          <div className="sub-list">
+            {saved.slice(0, 5).map((r) => (
+              <div key={r.result_id} className="sub-row">
+                <span className="sub-uni">GPA {r.total_gpa?.toFixed(2)}</span>
+                <span className="sub-line">
+                  {r.payload?.track} · {r.payload?.institution_type} · {r.match_count} eligible
+                </span>
+                <a href={`/results/${r.result_id}`} className="src-link">View →</a>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="value-row">
         <div className="card value">

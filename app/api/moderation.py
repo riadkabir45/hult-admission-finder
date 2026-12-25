@@ -12,9 +12,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.auth import current_role, demo_user_id, require_admin, require_moderator, require_reporter
+from app.api.auth import current_user, require_moderator, require_reporter
 from app.db import get_db
-from app.models import University, UniversityEdit
+from app.models import University, UniversityEdit, User
 
 router = APIRouter(prefix="/api/edits", tags=["moderation"])
 
@@ -47,7 +47,9 @@ def _edit_out(e: UniversityEdit) -> dict:
 
 
 @router.post("", status_code=201)
-def submit_edit(payload: EditPayload, role: str = Depends(require_reporter),
+def submit_edit(payload: EditPayload,
+                _role: str = Depends(require_reporter),
+                user: User = Depends(current_user),
                 db: Session = Depends(get_db)):
     uni = db.query(University).filter(University.key == payload.uni_key).first()
     if not uni:
@@ -64,7 +66,7 @@ def submit_edit(payload: EditPayload, role: str = Depends(require_reporter),
 
     edit = UniversityEdit(
         uni_id=uni.id,
-        editor_user_id=demo_user_id(role, db),
+        editor_user_id=user.user_id,
         diff_json=json.dumps({"changes": changes, "before": {
             k: getattr(uni, k) for k in changes
         }}),
@@ -91,7 +93,9 @@ def list_edits(status: str = "pending", role: str = Depends(require_reporter),
 
 
 @router.post("/{edit_id}/approve")
-def approve_edit(edit_id: int, role: str = Depends(require_moderator),
+def approve_edit(edit_id: int,
+                 _role: str = Depends(require_moderator),
+                 user: User = Depends(current_user),
                  db: Session = Depends(get_db)):
     edit = db.get(UniversityEdit, edit_id)
     if not edit:
@@ -103,8 +107,11 @@ def approve_edit(edit_id: int, role: str = Depends(require_moderator),
     uni = db.get(University, edit.uni_id)
     for k, v in diff["changes"].items():
         setattr(uni, k, v)
+    if edit.source_url:
+        uni.source_url = edit.source_url
+    uni.last_verified_at = datetime.now(timezone.utc).date()
     edit.status = "approved"
-    edit.approved_by = demo_user_id("admin", db)
+    edit.approved_by = user.user_id
     edit.created_at = edit.created_at or datetime.now(timezone.utc)
     db.commit()
     return _edit_out(edit)

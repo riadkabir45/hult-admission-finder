@@ -9,18 +9,16 @@ import hashlib
 import hmac
 import os
 import secrets
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import User
+from app.models import AuthSession, MatchSession, User
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
-
-# demo token store: token -> user_id (in-memory; real sessions are post-Hult)
-_TOKENS = {}
 
 PBKDF2_ITER = 60_000
 
@@ -42,19 +40,31 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
-def issue_token(user: User) -> str:
+def issue_token(user: User, db: Session | None = None) -> str:
     token = f"tok-{user.user_id}-{secrets.token_hex(12)}"
-    _TOKENS[token] = user.user_id
+    if db is not None:
+        db.add(AuthSession(token=token, user_id=user.user_id,
+                             created_at=datetime.now(timezone.utc)))
+        db.commit()
     return token
 
 
 def user_from_token(token: str | None, db: Session) -> User | None:
     if not token:
         return None
-    user_id = _TOKENS.get(token)
-    if user_id is None:
+    sess = db.query(AuthSession).filter(AuthSession.token == token).first()
+    if not sess:
         return None
-    return db.query(User).filter(User.user_id == user_id).first()
+    return db.query(User).filter(User.user_id == sess.user_id).first()
+
+
+def _claim_result(result_id: str | None, user_id: int, db: Session) -> None:
+    if not result_id:
+        return
+    ms = db.query(MatchSession).filter(MatchSession.result_id == result_id).first()
+    if ms and ms.user_id is None:
+        ms.user_id = user_id
+        db.commit()
 
 
 class RegisterBody(BaseModel):
@@ -62,11 +72,13 @@ class RegisterBody(BaseModel):
     email: str
     password: str
     role: str = "customer"
+    result_id: str | None = None
 
 
 class LoginBody(BaseModel):
     username: str
     password: str
+    result_id: str | None = None
 
 
 def _user_out(u: User) -> dict:
@@ -90,7 +102,8 @@ def register(body: RegisterBody, db: Session = Depends(get_db)):
     db.add(u)
     db.commit()
     db.refresh(u)
-    return {"user": _user_out(u), "token": issue_token(u)}
+    _claim_result(body.result_id, u.user_id, db)
+    return {"user": _user_out(u), "token": issue_token(u, db)}
 
 
 @router.post("/login")
@@ -100,12 +113,26 @@ def login(body: LoginBody, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Invalid username or password")
     if not u.is_active:
         raise HTTPException(status_code=403, detail="This account is banned")
-    return {"user": _user_out(u), "token": issue_token(u)}
+    _claim_result(body.result_id, u.user_id, db)
+    return {"user": _user_out(u), "token": issue_token(u, db)}
+
+
+@router.post("/logout")
+def logout(x_auth_token: str | None = Header(default=None),
+           db: Session = Depends(get_db)):
+    if x_auth_token:
+        db.query(AuthSession).filter(AuthSession.token == x_auth_token).delete()
+        db.commit()
+    return {"status": "ok"}
 
 
 @router.get("/me")
-def me(token: str | None = None, db: Session = Depends(get_db)):
-    u = user_from_token(token, db)
+def me(token: str | None = None,
+       x_auth_token: str | None = Header(default=None),
+       db: Session = Depends(get_db)):
+    u = user_from_token(x_auth_token or token, db)
     if not u:
         raise HTTPException(status_code=401, detail="Not logged in")
+    if not u.is_active:
+        raise HTTPException(status_code=403, detail="This account is banned")
     return {"user": _user_out(u)}

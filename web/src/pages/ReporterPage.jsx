@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Card, Button, readStore, writeStore, seedIfEmpty, authHeaders, getAuth, FIELD_LABELS, fmtValue } from '../components/ui'
+import { Card, Button, authHeaders, getAuth, FIELD_LABELS, fmtValue } from '../components/ui'
+import { getUniversities } from '../components/api'
 
 const NUMERIC = ['min_total_gpa', 'min_ssc_gpa', 'min_hsc_gpa', 'second_timer_penalty', 'est_tuition_bdt']
-const DEMO_UNIS = ['buet', 'ruet', 'cuet', 'kuet', 'dmc', 'nsu', 'brac', 'iub', 'aiub', 'ulab', 'metropolitan']
 
 export default function ReporterPage() {
   const [unis, setUnis] = useState([])
@@ -14,24 +14,51 @@ export default function ReporterPage() {
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
   const [mine, setMine] = useState([])
+  const [authWarn, setAuthWarn] = useState('')
 
   useEffect(() => {
-    seedIfEmpty('hult_demo_unis', DEMO_UNIS)
-    const list = readStore('hult_demo_unis')
-    setUnis(list)
-    setUni(list[0] || '')
-    setMine(readStore('hult_demo_edits').slice(0, 8))
+    getUniversities()
+      .then((list) => {
+        setUnis(list)
+        if (list.length) setUni(list[0].key)
+      })
+      .catch(() => setError('Could not load universities from server.'))
+    loadEdits()
   }, [])
 
-  function submit() {
+  async function loadEdits() {
+    if (!getAuth()?.token) {
+      setAuthWarn('Log in as a reporter, moderator, or admin to submit and view edits.')
+      setMine([])
+      return
+    }
+    setAuthWarn('')
+    try {
+      const r = await fetch('/api/edits?status=all', { headers: authHeaders() })
+      if (r.status === 401 || r.status === 403) {
+        setAuthWarn('Your account role cannot submit edits (reporter, moderator, or admin required).')
+        setMine([])
+        return
+      }
+      if (r.ok) {
+        const rows = await r.json()
+        setMine(rows.slice(0, 8))
+      }
+    } catch { /* ignore */ }
+  }
+
+  async function submit() {
     setError(''); setOk('')
+    if (!getAuth()?.token) {
+      setError('Please log in as a reporter before submitting.'); return
+    }
     if (!newVal.trim()) { setError('New value is required.'); return }
     if (!source.trim() || !/^https?:\/\//.test(source.trim())) {
       setError('An official source URL is required — edits without a source are rejected.'); return
     }
     let val
     if (field === 'allows_second_timer') {
-      val = newVal === '1' || newVal.toLowerCase() === 'true' ? 1 : 0
+      val = newVal === '1' || newVal.toLowerCase() === 'true' || newVal.toLowerCase() === 'yes' ? 1 : 0
     } else {
       val = parseFloat(newVal)
       if (isNaN(val)) { setError('Value must be a number for this field.'); return }
@@ -42,23 +69,29 @@ export default function ReporterPage() {
     if (NUMERIC.includes(field) && field !== 'est_tuition_bdt' && (val < 0 || val > 100)) {
       setError('Value out of plausible range (0–100).'); return
     }
-    const edit = {
-      edit_id: 'R' + Date.now().toString(36), uni_key: uni, status: 'pending',
-      diff_json: { changes: { [field]: val } }, source_url: source.trim(),
-      note: note.trim() || null, approved_by: null,
-    }
-    const store = readStore('hult_demo_edits')
-    writeStore('hult_demo_edits', [edit, ...store])
-    setMine(readStore('hult_demo_edits').slice(0, 8))
-    if (getAuth()?.token) {
-      fetch('/api/edits', {
+
+    try {
+      const r = await fetch('/api/edits', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...authHeaders() },
-        body: JSON.stringify({ uni_key: uni, changes: { [field]: val }, source_url: source.trim(), note: note.trim() || null }),
-      }).catch(() => {})
+        body: JSON.stringify({
+          uni_key: uni,
+          changes: { [field]: val },
+          source_url: source.trim(),
+          note: note.trim() || null,
+        }),
+      })
+      const data = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        setError(data.detail || `Submission failed (${r.status}).`)
+        return
+      }
+      setNewVal(''); setNote(''); setSource('')
+      setOk('✓ Submitted — a moderator will review it.')
+      await loadEdits()
+    } catch {
+      setError('Could not reach the server.')
     }
-    setNewVal(''); setNote(''); setSource('')
-    setOk('✓ Submitted — a moderator will review it.')
   }
 
   return (
@@ -71,13 +104,19 @@ export default function ReporterPage() {
         </p>
       </div>
 
+      {authWarn && (
+        <Card className="error-card">
+          <p>{authWarn} <a href="/login" style={{ color: '#7ab8ff', marginLeft: 6 }}>Log in →</a></p>
+        </Card>
+      )}
+
       <Card>
         <p className="form-section">What is changing?</p>
         <div className="two">
           <div>
             <label htmlFor="uni">University</label>
             <select id="uni" value={uni} onChange={(e) => setUni(e.target.value)}>
-              {unis.map((u) => <option key={u} value={u}>{u}</option>)}
+              {unis.map((u) => <option key={u.key} value={u.key}>{u.name} ({u.key})</option>)}
             </select>
           </div>
           <div>
@@ -109,7 +148,7 @@ export default function ReporterPage() {
       </Card>
 
       <Card>
-        <p className="form-section">My recent submissions</p>
+        <p className="form-section">Recent submissions</p>
         {mine.length === 0 ? (
           <p className="muted-note">No submissions yet — your corrections will appear here with their review status.</p>
         ) : (
@@ -130,7 +169,6 @@ export default function ReporterPage() {
                 </div>
               )
             })}
-            {mine.length > 6 && <p className="hint">+{mine.length - 6} older submissions</p>}
           </div>
         )}
       </Card>

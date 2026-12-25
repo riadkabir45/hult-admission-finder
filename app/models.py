@@ -21,6 +21,13 @@ class User(Base):
     created_at = Column(DateTime, default=None)  # server default set in DDL
 
 
+class AuthSession(Base):
+    __tablename__ = "auth_sessions"
+    token = Column(String, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, default=None)
+
+
 class FormStep(Base):
     __tablename__ = "form_steps"
     step_id = Column(Integer, primary_key=True, autoincrement=True)
@@ -135,6 +142,7 @@ class MentorStory(Base):
 class MatchSession(Base):
     __tablename__ = "match_sessions"
     result_id = Column(String, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.user_id", ondelete="SET NULL"), nullable=True)
     payload_json = Column(Text, nullable=False)
     result_json = Column(Text, nullable=False)
     created_at = Column(DateTime, default=None)
